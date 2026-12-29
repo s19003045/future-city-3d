@@ -1,0 +1,98 @@
+/* 介面像工作人員手上的設備：白色外殼、深灰接縫、一點橘色 */
+:root { --shell: #f7f3ea; --seam: #3b4654; --deep: #c2550a; --line: #d9d2c2; --lift: 0 2px 0 #cfcabb, 0 8px 22px rgb(20 40 70 / 0.26); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fb4d8; font: 500 16px/1.5 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; color: var(--seam); }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity 0.9s; outline: none; }
+#view:active { cursor: grabbing; }
+.ready #view { opacity: 1; }
+h2, p { margin: 0; }
+button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; font: inherit; font-weight: 700; color: var(--shell); background: var(--seam); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+button:hover { background: #2b3440; }
+button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.soft { background: #e6e0d1; color: var(--seam); }
+.soft:hover { background: #dad3c1; }
+.go { background: var(--deep); }
+.go:hover { background: #a64708; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+
+#top { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; }
+#top button { pointer-events: auto; background: var(--shell); color: var(--seam); box-shadow: var(--lift); }
+#top button:hover { background: #fffdf7; }
+#map svg { fill: var(--deep); }
+#sky i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 #3f5a9a; }
+#sky[aria-pressed='true'] i { background: #f2a01c; box-shadow: none; }
+
+#bar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; padding: 7px; background: var(--shell); border-radius: 15px; box-shadow: var(--lift); }
+#modes { display: flex; background: #e6e0d1; border-radius: 9px; }
+#modes button { background: none; color: var(--seam); }
+#modes button:hover { background: #dad3c1; }
+#modes [aria-checked='true'] { background: var(--seam); color: var(--shell); }
+#modes [aria-checked='true']:hover { background: var(--seam); }
+#xray { background: #dceff6; color: #17506b; }
+#xray:hover { background: #cbe6f0; }
+#xray[aria-pressed='true'] { background: #12739c; color: #fff; }
+
+#reach { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; gap: 6px; }
+#reach button, #alt button { background: var(--shell); color: var(--seam); box-shadow: var(--lift); }
+#reach button:hover, #alt button:hover { background: #fffdf7; }
+#alt { position: fixed; right: 16px; bottom: 100px; display: grid; gap: 8px; }
+#stick { position: fixed; left: 18px; bottom: 96px; width: 124px; height: 124px; border-radius: 50%; background: rgb(247 243 234 / 0.42); border: 3px solid rgb(247 243 234 / 0.85); touch-action: none; display: grid; place-items: center; }
+#stick i { width: 52px; height: 52px; border-radius: 50%; background: var(--shell); border: 7px solid var(--deep); pointer-events: none; }
+
+#places { position: fixed; z-index: 2; top: calc(max(14px, env(safe-area-inset-top)) + 54px); left: 16px; width: min(396px, calc(100% - 32px)); max-height: calc(100% - 170px); overflow: auto; padding: 14px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
+#places h2 { font-size: 16px; }
+#places h2 + div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 14px; }
+#trips { margin-bottom: 0 !important; }
+#places button { justify-content: flex-start; background: #ebe5d7; color: var(--seam); padding: 0 12px; }
+#places button:hover { background: #dfd8c6; }
+#trips button { background: #dceff6; color: #17506b; }
+#trips button:hover { background: #cbe6f0; }
+
+#say { position: fixed; left: 0; top: 0; width: min(310px, calc(100% - 24px)); padding: 12px 14px 14px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
+#say::after { content: ''; position: absolute; left: var(--tip, 50%); bottom: -9px; width: 20px; height: 20px; margin-left: -10px; background: inherit; transform: rotate(45deg); border-radius: 3px; }
+#say.side::after { display: none; }
+#who b { font-size: 17px; margin-right: 8px; }
+#who span { font-size: 14px; color: #66707c; }
+#line { margin: 4px 0 10px; }
+#say div, #tour div { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 1; }
+
+#lift { position: fixed; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow: auto; padding: 16px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
+#lift h2 { font-size: 18px; }
+#stops { display: grid; gap: 5px; margin: 10px 0; }
+#stops button { justify-content: flex-start; background: #ebe5d7; color: var(--seam); }
+#stops button:hover { background: #dfd8c6; }
+#stops [aria-current] { background: var(--seam); color: var(--shell); }
+#lift > button { width: 100%; }
+
+#tour { position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 330px; padding: 14px 16px 16px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
+#tour h2 { font-size: 19px; line-height: 1.35; }
+#count { font-size: 14px; color: #66707c; }
+#cap { margin: 4px 0 12px; }
+
+#act { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px); transform: translateX(-50%); box-shadow: var(--lift); }
+#hint { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px); transform: translateX(-50%); padding: 7px 14px; border-radius: 9px; background: rgb(35 48 63 / 0.86); color: #fff; font-size: 15px; width: max-content; max-width: calc(100% - 28px); text-align: center; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+#hint.on { opacity: 1; }
+#act:not([hidden]) ~ #hint, .busy #hint { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 126px); }
+#fade { position: fixed; inset: 0; background: #eaf4f8; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
+#fade.on { opacity: 1; }
+#ring { position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+#ring.on { opacity: 1; }
+#ring span { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); padding: 2px 12px; border-radius: 99px; background: #12739c; color: #fff; font-size: 14px; font-weight: 700; }
+#no3d { display: none; position: fixed; inset: 0; margin: auto; width: min(84%, 420px); height: fit-content; padding: 20px 22px; background: var(--shell); border-radius: 14px; }
+.no3d #no3d { display: block; }
+.no3d :is(#top, #bar, #reach, #hint) { display: none; }
+
+@media (max-width: 760px) {
+  #top { left: 10px; right: 10px; }
+  #reach { display: none; }
+  #bar { width: calc(100% - 20px); max-width: 420px; }
+  #modes { flex: 1; }
+  #modes button { flex: 1; }
+  #bar button { padding: 0 8px; }
+  #places { left: 10px; width: calc(100% - 20px); }
+  #tour { left: 10px; width: calc(100% - 20px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); }
+  #stick { bottom: 92px; }
+}
+@media (min-width: 761px) and (max-height: 520px) { #tour { bottom: 84px; padding: 10px 14px 12px; } #cap { margin-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { #view, #hint, #fade, #ring { transition: none; } }

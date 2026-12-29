@@ -1,0 +1,17 @@
+// 後製：暖光暈、柔和壓光、暗角。跑不動時會自動關掉
+import * as THREE from 'three';
+export function makePost(renderer) {
+  // 一個點用 32 位元存（紅綠藍共用），比一般的 64 位元少一半，內建顯示卡差很多。不支援的才用回原來的
+  const gl = renderer.getContext(), ok = gl.getExtension('EXT_color_buffer_float') && (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.R11F_G11F_B10F, gl.SAMPLES) ?? []).length > 0, slim = ok ? { type: THREE.HalfFloatType, format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F' } : { type: THREE.HalfFloatType };
+  const o = { ...slim, depthBuffer: false }, main = new THREE.WebGLRenderTarget(4, 4, { ...slim, samples: 4 }), a = new THREE.WebGLRenderTarget(4, 4, o), b = new THREE.WebGLRenderTarget(4, 4, o);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; const vs = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', mk = (uniforms, fs) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: `varying vec2 u; ${fs}`, depthTest: false, depthWrite: false });
+  const blur = mk({ m: { value: null }, d: { value: new THREE.Vector2() }, cut: { value: 0 } }, 'uniform sampler2D m; uniform vec2 d; uniform float cut; vec3 s(vec2 p){ vec3 c = min(texture2D(m, p).rgb, vec3(4.0)); return cut > 0.0 ? c * smoothstep(cut, cut + 0.5, max(c.r, max(c.g, c.b))) : c; } void main(){ vec3 c = s(u) * 0.196; c += (s(u + d * 1.41) + s(u - d * 1.41)) * 0.297; c += (s(u + d * 3.29) + s(u - d * 3.29)) * 0.0945; c += (s(u + d * 5.18) + s(u - d * 5.18)) * 0.0104; gl_FragColor = vec4(c, 1.0); }');
+  const mix = mk({ m: { value: main.texture }, g: { value: a.texture }, k: { value: 0.5 }, night: { value: 0 }, fade: { value: 0 }, focus: { value: 0 } }, `uniform sampler2D m, g; uniform float k, night, fade, focus; void main(){ vec3 c = texture2D(m, u).rgb, w = texture2D(g, u).rgb; vec2 q = u - 0.5; float r = dot(q, q);
+    c = mix(c, w * 1.05, focus * smoothstep(0.06, 0.32, r)); c += w * vec3(1.0, 0.8, 0.58) * k; float l = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(vec3(l), c, 1.03); c = mix(c * vec3(0.94, 0.95, 1.06), c * vec3(1.04, 1.0, 0.94), smoothstep(0.05, 0.6, l)); vec3 x = max(c - 0.72, 0.0); c = min(c, 0.72) + 0.28 * (1.0 - exp(-x / 0.28)); c *= 1.0 - r * mix(0.42, 0.62, night); c = mix(c, vec3(0.06, 0.045, 0.03), fade); gl_FragColor = vec4(c, 1.0); #include <colorspace_fragment>
+  }`.replace(' #include', '\n#include')); let on = true;
+  const pass = (mat, to) => { quad.material = mat; renderer.setRenderTarget(to); renderer.render(quad, cam); };
+  return {
+    mix, main, glow: 0.42, get on() { return on; }, set on(v) { on = v; }, size(w, h, r, lv = 0) { const s = r >= 1.4 || lv || w * h * r * r > 1.15e6 ? 2 : 4; /* 點夠密的螢幕，邊緣修兩次就看不出鋸齒；畫面大、降畫質時也用兩次，不然點少了、次數卻變多，等於沒省 */ if (main.samples !== s) { main.samples = s; main.dispose(); } main.setSize(w * r, h * r); a.setSize((w * r) / 4, (h * r) / 4); b.setSize((w * r) / 4, (h * r) / 4); },
+    render(scene, camera) { renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera); const px = a.width, py = a.height; if (on) { blur.uniforms.cut.value = 0.62 * (1 - mix.uniforms.focus.value); blur.uniforms.m.value = main.texture; blur.uniforms.d.value.set(1 / px, 0); pass(blur, b); blur.uniforms.cut.value = 0; for (const [s, t, dx, dy] of [[b, a, 0, 1], [a, b, 2, 0], [b, a, 0, 2]]) { blur.uniforms.m.value = s.texture; blur.uniforms.d.value.set(dx / px, dy / py); pass(blur, t); } } mix.uniforms.k.value = on ? this.glow : 0; pass(mix, null); },
+  };
+}

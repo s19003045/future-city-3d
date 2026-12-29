@@ -1,0 +1,32 @@
+// 用無畫面的 Chrome 打開 app 拍照、量時間。先 npm run build
+//   node scripts/shoot.mjs city camp                          拍 views.json 裡的角度
+//   node scripts/shoot.mjs 'x={"at":[0,50,60],"r":40,"city":1}' 臨時指定角度
+//   node scripts/shoot.mjs --time city                        多量一格要幾毫秒（畫完才算）
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2), flag = (f) => { const i = args.indexOf(f); if (i >= 0) args.splice(i, 1); return i >= 0; }, time = flag('--time'), soft = flag('--soft'), list = flag('--list'), out = new URL('../.shots/', import.meta.url); mkdirSync(out, { recursive: true });
+const chrome = process.env.CHROME ?? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync), dir = mkdtempSync(join(tmpdir(), 'city-shot-'));
+const c = spawn(chrome, ['--headless=new', '--no-sandbox', '--remote-debugging-pipe', `--user-data-dir=${dir}`, ...(soft ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu']), '--mute-audio', '--no-first-run', '--hide-scrollbars', '--window-size=1440,900', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+let n = 0, buf = '', sid; const wait = new Map(), on = {}, bad = []; c.stdio[4].setEncoding('utf8'); c.stdio[4].on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\0')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); if (m.id) { const [ok, no] = wait.get(m.id); wait.delete(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); } else on[m.method]?.(m.params); } });
+const quit = (code) => { c.once('exit', () => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch { /* 暫存的 */ } process.exit(code); }); c.kill(); }; setTimeout(() => { console.log('✗ 超過時間'); quit(1); }, 110000).unref();
+const send = (method, params = {}) => new Promise((ok, no) => { wait.set(++n, [ok, no]); c.stdio[3].write(`${JSON.stringify({ id: n, method, params, ...(sid ? { sessionId: sid } : {}) })}\0`); });
+const run = async (fn, ...a) => { const r = await send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+try {
+  const { targetInfos } = await send('Target.getTargets'); ({ sessionId: sid } = await send('Target.attachToTarget', { targetId: targetInfos.find((t) => t.type === 'page').targetId, flatten: true }));
+  on['Runtime.exceptionThrown'] = (p) => bad.push(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text); on['Runtime.consoleAPICalled'] = (p) => (p.type === 'error' || p.type === 'warning') && bad.push(p.args.map((a) => a.value ?? a.description).join(' '));
+  await send('Runtime.enable'); await send('Page.enable'); const T0 = Date.now(); await send('Page.navigate', { url: new URL('../dist/index.html', import.meta.url).href });
+  for (let i = 0; !(await run(() => window.ready === true)); i++) { if (i > 120 || (bad.length && i > 20)) throw new Error('沒有載入完'); await new Promise((r) => setTimeout(r, 250)); }
+  console.log(`載入 ${((Date.now() - T0) / 1000).toFixed(1)} 秒`, await run(() => { app.still = true; const g = app.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL); }));
+  // 名稱=JSON：{ at:[x,y,z], r, az, el, city:1 }（環視）或 { walk:[x,y,z], yaw }、{ fly:… }；共用 wh:"375x812"、night、xray、js:"要先跑的程式"
+  const named = JSON.parse(readFileSync(new URL('./views.json', import.meta.url), 'utf8'));
+  for (const a of args) {
+    const eq = a.indexOf('='), name = eq < 0 ? a : a.slice(0, eq), v = eq < 0 ? named[a] : { ...named[name], ...JSON.parse(a.slice(eq + 1)) }; if (!v) { bad.push(`沒有這個角度：${a}`); continue; }
+    const [w, h] = (v.wh ?? '1200x750').split('x').map(Number); await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: w < 600 ? 2 : 1, mobile: w < 600 }); await new Promise((r) => setTimeout(r, 300));
+    const r = await run(async (v, time) => { document.querySelector('#view').style.transition = 'none'; app.light.go(v.night ?? 0, true); if (!v.place) app.setXray(!!v.xray, true); app.view(v); if (v.js) await (0, eval)(`(async () => { ${v.js} })()`); for (let i = 0; i < 24; i++) app.tick(v.dt ?? 0.05, false); for (let i = 0; i < 4; i++) { app.fresh = true; app.tick(0.016); } const I = app.renderer.info.render, o = { calls: I.calls, tris: I.triangles, cam: app.camera.position.toArray().map((v) => +v.toFixed(1)) }; if (time) { const g = app.renderer.getContext(), px = new Uint8Array(4), L = []; for (let i = 0; i < 40; i++) { const t = performance.now(); app.tick(0.016); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); L.push(performance.now() - t); await new Promise((r) => setTimeout(r, 0)); } L.sort((a, b) => a - b); o.ms = +L[20].toFixed(1); } return o; }, v, time);
+    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); writeFileSync(new URL(`${name}.jpg`, out), Buffer.from(data, 'base64')); console.log(name, JSON.stringify(r)); if (list) console.log(await run(() => { const F = new app.THREE.Frustum().setFromProjectionMatrix(new app.THREE.Matrix4().multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse)), G = {}; app.scene.traverseVisible((o) => { if (!o.isMesh || (o.frustumCulled && !F.intersectsObject(o))) return; const g = o.geometry, n = (Math.min(g.drawRange.count, g.index?.count ?? g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); let r = o; while (r.parent && r.parent !== app.scene) r = r.parent; const M = o.isSkinnedMesh ? '人物' : (Object.entries(app.MAT).find(([, m]) => m === o.material)?.[0] ?? o.material.type), k = `${o.isInstancedMesh ? '重複' : '單件'} ${M}${o.castShadow ? '（有影子）' : ''}`; const e = (G[k] ??= [0, 0]); e[0]++; e[1] += n; }); return Object.entries(G).sort((a, b) => b[1][1] - a[1][1]).slice(0, 26).map(([k, [c, n]]) => `${k}  ${c} 次  ${Math.round(n)}`).join('\n'); }));
+  }
+} catch (e) { bad.push(String(e.message)); }
+for (const b of [...new Set(bad)].slice(0, 8)) console.log(`✗ ${b.slice(0, 700)}`); quit(bad.length ? 1 : 0);
