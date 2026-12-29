@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       # 用真的 Chrome 操作一遍，兩段同時跑；有一段不過就不更新線上版
-      - run: printf '%s\n' look walk fly talk tour page | xargs -P 2 -I{} node scripts/try.mjs {}
+      - run: printf '%s\n' look walk fly talk tour page deed sail warm sound | xargs -P 2 -I{} node scripts/try.mjs {}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

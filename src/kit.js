@@ -21,7 +21,7 @@ export const ramp = (() => {
 })();
 
 // 全部材質共用的環境參數
-export const AIR = { rim: { value: new THREE.Color('#ffcf8a') }, rimK: { value: 0.35 }, /* 夜裡跟著鏡頭的一點暖光，只照人 */ fill: { value: new THREE.Color(0, 0, 0) }, time: { value: 0 }, near: { value: 0 }, wind: { value: 1 }, night: { value: 0 }, /* 透視：畫面上的一圈（中心 xy、半徑、開多大），這圈裡比 lensD 近的外殼不畫；cutY 以上的樓板也不畫 */ lens: { value: new THREE.Vector4(0, 0, 1, 0) }, lensD: { value: 0 }, cutY: { value: 1e6 }, /* 靠近時玻璃變透明 */ reveal: { value: 0 } };
+export const AIR = { rim: { value: new THREE.Color('#ffcf8a') }, rimK: { value: 0.35 }, /* 夜裡跟著鏡頭的一點暖光，只照人 */ fill: { value: new THREE.Color(0, 0, 0) }, time: { value: 0 }, near: { value: 0 }, wind: { value: 1 }, night: { value: 0 }, /* 問候：本城的光束閃一下 */ greet: { value: 0 }, /* 透視：畫面上的一圈（中心 xy、半徑、開多大），這圈裡比 lensD 近的外殼不畫；cutY 以上的樓板也不畫 */ lens: { value: new THREE.Vector4(0, 0, 1, 0) }, lensD: { value: 0 }, cutY: { value: 1e6 }, /* 環視時，貼在鏡頭前面的樹化開，不擋住要看的東西 */ clear: { value: 0 }, /* 靠近時玻璃變透明 */ reveal: { value: 0 } };
 // 走進去的時候，貼到眼前的人會化開，不會整張臉塞滿畫面
 const MELT = (d) => `if (uNear > 0.5) { float q = ${d}; if (q < 0.7 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(0.4, 0.68, q)) discard; }`;
 export const GRAIN = (() => { const n = 32, d = new Uint8Array(n ** 3); let q = 7; for (let i = 0; i < d.length; i++) { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; d[i] = q >>> 24; } const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return { value: t }; })();
@@ -48,7 +48,7 @@ const NOISE = `
   uniform sampler3D uGrain; float vn(vec3 p){ vec3 i = floor(p), f = p - i; return textureLod(uGrain, (i + 0.5 + f * f * (3.0 - 2.0 * f)) / 32.0, 0.0).r; }`;
 export function painterly(mat, { grain = 1, rim = false, bind = false, melt = rim, sway = 0, extra = '' } = {}) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uRim: AIR.rim, uRimK: AIR.rimK, uFill: AIR.fill, uNear: AIR.near, uT: AIR.time, uWind: AIR.wind, uGrain: GRAIN, uNight: AIR.night, uLens: AIR.lens, uLensD: AIR.lensD, uCutY: AIR.cutY, uReveal: AIR.reveal });
+    Object.assign(sh.uniforms, { uRim: AIR.rim, uRimK: AIR.rimK, uFill: AIR.fill, uNear: AIR.near, uT: AIR.time, uWind: AIR.wind, uGrain: GRAIN, uNight: AIR.night, uLens: AIR.lens, uLensD: AIR.lensD, uCutY: AIR.cutY, uReveal: AIR.reveal, uClear: AIR.clear });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vPw; ${bind ? 'varying vec3 vPn;' : ''} varying vec3 vWn; uniform float uT, uWind;${rim && melt ? ' attribute float ol; varying float vOl;' : ''}`)
       .replace('#include <project_vertex>', `
         vec4 pw = vec4(transformed, 1.0); vWn = objectNormal; ${rim && melt ? 'vOl = ol;' : ''}
@@ -58,7 +58,7 @@ export function painterly(mat, { grain = 1, rim = false, bind = false, melt = ri
         vWn = mat3(modelMatrix) * vWn;
         pw = modelMatrix * pw; ${sway ? `{ float k = ${sway.toFixed(3)} * uWind; vec3 q = vec3(sin(uT * 1.7 + pw.x * 0.6 + pw.z * 0.4) + 0.4 * sin(uT * 4.1 + pw.x * 2.3), 0.35 * sin(uT * 2.3 + pw.z), cos(uT * 1.4 + pw.z * 0.7)) * k; pw.xyz += q; }` : ''}
         vPw = pw.xyz; ${bind ? 'vPn = position;' : ''} vec4 mvPosition = viewMatrix * pw; gl_Position = projectionMatrix * mvPosition;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPw; ${bind ? 'varying vec3 vPn;' : '\n#define vPn vPw\n'} varying vec3 vWn; uniform vec3 uRim, uFill; uniform float uRimK, uNear, uT, uNight, uLensD, uCutY, uReveal; uniform vec4 uLens;${rim && melt ? ' varying float vOl;' : ''}${NOISE}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPw; ${bind ? 'varying vec3 vPn;' : '\n#define vPn vPw\n'} varying vec3 vWn; uniform vec3 uRim, uFill; uniform float uRimK, uNear, uT, uNight, uLensD, uCutY, uReveal, uClear; uniform vec4 uLens;${rim && melt ? ' varying float vOl;' : ''}${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float away = length(vViewPosition), a = 0.5, b = 0.5, c = 0.5; // 細的顆粒遠了就看不到，不用查；顆粒很淡的玻璃、白牆，近看也分不出來，查得更少
           ${grain > 0.15 || /\b[abc]\b/.test(extra) ? 'a = vn(vPn * vec3(1.1, 1.7, 1.1));' : ''}
@@ -74,18 +74,22 @@ export const T = (o = {}) => new THREE.MeshToonMaterial({ vertexColors: true, gr
 // 岩石：一層一層的紋路，朝上的地方長青苔
 const ROCK = `{ float up = normalize(vWn).y, l = vn(vPw * vec3(0.5, 3.2, 0.5)); diffuseColor.rgb *= 0.78 + 0.44 * l; float m = smoothstep(0.55, 0.85, up + (vn(vPw * 2.6) - 0.5) * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.26, 0.05) * (0.8 + 0.5 * b), m * 0.75); }`;
 // 地面：平的地方是草，陡的地方露出岩層
+// 雲的影子：慢慢滑過山谷
+const CLOUD = `if (uNight < 0.9) { float q = vn(vec3(vPw.x * 0.0105 + uT * 0.016, 3.7, vPw.z * 0.0105 + uT * 0.006)); diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.68, q) * 0.3 * (1.0 - uNight) * vec3(1.0, 0.9, 0.72); }`;
 const LAND = `{ float up = normalize(vWn).y, r = up > 0.93 ? 0.0 : smoothstep(0.84, 0.66, up + (vn(vPw * 0.32) - 0.5) * 0.16); vec3 k = vec3(0.0); if (r > 0.0) { k = mix(vec3(0.115, 0.1, 0.115), vec3(0.3, 0.26, 0.25), vn(vPw * vec3(0.16, 0.8, 0.16))); k *= (0.66 + 0.62 * vn(vPw * vec3(0.9, 0.14, 0.9))) * (0.74 + 0.5 * smoothstep(0.3, 0.6, vn(vPw * vec3(0.35, 1.9, 0.35)))) * mix(1.0, 0.62 + 0.62 * smoothstep(0.44, 0.52, vn(vPw * vec3(0.55, 2.6, 0.55))), exp(-away * 0.01)); } diffuseColor.rgb = mix(diffuseColor.rgb * (0.82 + 0.36 * vn(vPw * 0.11 + 3.0)), k, r); }`;
 // 白色外殼：看得出一片一片的板子
 const PANEL = `{ vec3 w = normalize(vWn); vec2 g = abs(w.y) > 0.75 ? vPw.xz / 3.2 : vec2(atan(vPw.z, vPw.x) * 0.0 + (vPw.x + vPw.z) / 4.4, vPw.y / 3.0); vec2 f = abs(fract(g) - 0.5); float px = max(fwidth(g.x), fwidth(g.y)); diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.485 - px, 0.5, max(f.x, f.y)) * exp(-px * 5.0); }`;
 // 高樓：窗戶在這裡畫，不做成幾何。太遠時淡成平均亮度，不會閃爍
 const WINDOWS = `{ vec3 w = normalize(vWn); if (abs(w.y) < 0.6) { vec2 t = normalize(vec2(-w.z, w.x) + 1e-5), g = vec2(dot(vPw.xz, t) / 0.85, vPw.y / 1.15), f = fract(g); float px = max(fwidth(g.x), fwidth(g.y)), far = smoothstep(0.3, 0.9, px), id = h31(vec3(floor(g), 7.0)), on = mix(step(0.42, id), 0.58, far), k = mix(step(0.2, f.x) * step(f.x, 0.8) * step(0.22, f.y) * step(f.y, 0.8), 0.35, far); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.24, 0.5), k * 0.62); totalEmissiveRadiance += mix(vec3(1.0, 0.62, 0.24), vec3(0.36, 0.8, 1.0), step(0.78, id)) * k * on * uNight * 1.15; } }`;
+const CLEAR = `if (uClear > 0.5 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > smoothstep(uClear * 0.55, uClear, away)) discard;`;
 export const MAT = {
   toon: painterly(T(), { grain: 0.8 }),
   rock: painterly(T(), { grain: 1.3, extra: ROCK }),
-  land: painterly(T(), { grain: 1.2, extra: LAND }),
+  land: painterly(T(), { grain: 1.2, extra: LAND + CLOUD }),
   panel: painterly(T(), { grain: 0.3, extra: PANEL }),
   windows: painterly(T(), { grain: 0.25, extra: WINDOWS }),
-  leaf: painterly(T(), { sway: 0.03, grain: 1.3 }),
+  leaf: painterly(T(), { sway: 0.03, grain: 1.3, extra: CLEAR + CLOUD }),
+  bark: painterly(T(), { grain: 0.8, extra: CLEAR }),
   blade: painterly(T({ side: THREE.DoubleSide }), { sway: 0.045, grain: 0.9 }),
   glow: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5) }),
 };

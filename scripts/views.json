@@ -1,505 +1,149 @@
 {
- "home": {
-  "at": [
-   10,
-   6,
-   -30
-  ],
-  "r": 46,
-  "az": 0.12,
-  "el": 0.02
- },
- "city": {
-  "at": [
-   0,
-   52,
-   0
-  ],
-  "r": 190,
-  "az": 0.05,
-  "el": 0.16,
-  "city": 1
- },
- "bay": {
-  "at": [
-   22,
-   46,
-   55
-  ],
-  "r": 30,
-  "az": 0.45,
-  "el": 0.05,
-  "city": 1
- },
- "roof": {
-  "at": [
-   0,
-   60,
-   48
-  ],
-  "r": 30,
-  "az": 0.2,
-  "el": 0.45,
-  "city": 1
- },
- "core": {
-  "at": [
-   0,
-   17,
-   2
-  ],
-  "r": 30,
-  "az": 0.3,
-  "el": 0.16,
-  "city": 1
- },
- "hoist": {
-  "at": [
-   44,
-   96,
-   27
-  ],
-  "r": 52,
-  "az": 1.35,
-  "el": 0.05,
-  "city": 1
- },
- "belly": {
-  "at": [
-   0,
-   36,
-   48
-  ],
-  "r": 34,
-  "az": 0.3,
-  "el": -0.5,
-  "city": 1
- },
- "low": {
-  "at": [
-   36,
-   22,
-   -22
-  ],
-  "r": 22,
-  "az": 2.1,
-  "el": 0.5,
-  "city": 1
- },
- "home1": {
-  "at": [
-   12.7,
-   72,
-   47.3
-  ],
-  "r": 36,
-  "az": 0.45,
-  "el": 0.12,
-  "city": 1
- },
- "lab1": {
-  "at": [
-   47.3,
-   72,
-   12.7
-  ],
-  "r": 36,
-  "az": 1.558996938995747,
-  "el": 0.12,
-  "city": 1
- },
- "x0": {
-  "at": [
-   0,
-   46,
-   54
-  ],
-  "r": 34,
-  "az": 0.0,
-  "el": 0.04,
-  "city": 1,
-  "xray": 1
- },
- "xrain": {
-  "at": [
-   49.9,
-   44,
-   20.7
-  ],
-  "r": 27,
-  "az": 1.178,
-  "el": 0.06,
-  "city": 1,
-  "xray": 1
- },
- "xhome": {
-  "at": [
-   13,
-   71,
-   50
-  ],
-  "r": 30,
-  "az": 0.262,
-  "el": 0.06,
-  "city": 1,
-  "xray": 1
- },
- "xlab": {
-  "at": [
-   47.5,
-   71,
-   12.7
-  ],
-  "r": 30,
-  "az": 1.309,
-  "el": 0.06,
-  "city": 1,
-  "xray": 1
- },
- "wkitchen": {
-  "walk": [
-   20.52,
-   52.6,
-   45.62
-  ],
-  "yaw": 4.534291735288518,
-  "city": 1
- },
- "wlab": {
-  "walk": [
-   -19.7,
-   48.2,
-   47.04
-  ],
-  "yaw": 8.432078879070655,
-  "city": 1
- },
- "wmarsh": {
-  "walk": [
-   -27.07,
-   43.8,
-   45.5
-  ],
-  "yaw": 4.069689898685965,
-  "city": 1
- },
- "wwait": {
-  "walk": [
-   -22.13,
-   35,
-   49.5
-  ],
-  "yaw": 6.890486225480862,
-  "city": 1
- },
- "p-ledge": {
-  "place": "種樹苗的岩台"
- },
- "p-city": {
-  "place": "整座城市"
- },
- "p-rain": {
-  "place": "雨水站"
- },
- "p-five": {
-  "place": "五層生活"
- },
- "p-hoist": {
-  "place": "吊裝工地"
- },
- "p-core": {
-  "place": "能量核心"
- },
- "p-roof": {
-  "place": "屋頂街區"
- },
- "p-home": {
-  "place": "居住塔"
- },
- "p-lab": {
-  "place": "生態研究塔"
- },
- "p-garden": {
-  "place": "花園環"
- },
- "t-rain": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('water'); for (let i=0;i<70;i++) app.tick(0.05,false);"
- },
- "t-water2": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('water'); for (let n=0;n<1;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-water4": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('water'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-water6": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('water'); for (let n=0;n<5;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-water7": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('water'); for (let n=0;n<6;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-tower1": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('tower'); for (let n=0;n<0;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-tower4": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('tower'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-hoist2": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('hoist'); for (let n=0;n<1;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"
- },
- "t-hoist3": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('hoist'); for (let n=0;n<2;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"
- },
- "t-hoist4": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('hoist'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<180;i++) app.tick(0.05,false);"
- },
- "t-core1": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('core'); for (let n=0;n<0;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"
- },
- "t-core3": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('core'); for (let n=0;n<2;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"
- },
- "t-core4": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "app.startTour('core'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<120;i++) app.tick(0.05,false);"
- },
- "joint": {
-  "at": [
-   42.2,
-   92.5,
-   42.7
-  ],
-  "r": 9,
-  "az": 1.0,
-  "el": 0.08,
-  "city": 1,
-  "js": "app.spire.rings.st.speed=1; app.spire.rings.st.goal=1; for (let i=0;i<120;i++) app.tick(0.05,false);"
- },
- "joint2": {
-  "at": [
-   35.2,
-   96,
-   35.5
-  ],
-  "r": 14,
-  "az": 1.0,
-  "el": 0.7,
-  "city": 1,
-  "js": "app.spire.rings.st.speed=1; app.spire.rings.st.goal=1; for (let i=0;i<120;i++) app.tick(0.05,false);"
- },
- "n-city": {
-  "place": "整座城市",
-  "night": 1
- },
- "n-ledge": {
-  "place": "種樹苗的岩台",
-  "night": 1
- },
- "n-roof": {
-  "place": "屋頂街區",
-  "night": 1
- },
- "n-five": {
-  "place": "五層生活",
-  "night": 1
- },
- "w1": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='屋頂街區').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w2": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='居住塔').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w3": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='生態研究塔').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w4": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='五層生活').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w5": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='雨水站').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w6": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='能量核心').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w7": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='吊裝工地').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "w8": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='花園環').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"
- },
- "m-ledge": {
-  "place": "種樹苗的岩台",
-  "wh": "375x812"
- },
- "m-city": {
-  "place": "整座城市",
-  "wh": "375x812"
- },
- "m-rain": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "wh": "375x812",
-  "js": "app.startTour('water'); document.querySelector('#next').click(); for (let i=0;i<90;i++) app.tick(0.05,false);"
- },
- "m-walk": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const p=app.PLACES.find(q=>q.name==='花園環').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);document.querySelector('#stick').hidden=false;",
-  "wh": "375x812"
- },
- "m-map": {
-  "place": "屋頂街區",
-  "wh": "375x812",
-  "js": "document.querySelector('#map').click()"
- },
- "m-say": {
-  "place": "種樹苗的岩台",
-  "wh": "375x812",
-  "js": "app.tick(0.05,false); app.talk(app.crew[0].o)"
- },
- "s-say": {
-  "place": "種樹苗的岩台",
-  "js": "app.tick(0.05,false); app.talk(app.crew[2].o)"
- },
- "s-lift": {
-  "at": [
-   0,
-   50,
-   0
-  ],
-  "r": 100,
-  "js": "const s = app.LIFTS[0].stops.find((q) => q.name.startsWith('5 樓')); app.rig.setMode('walk', { at: s.at, yaw: s.look + 3.7 }); for (let i=0;i<30;i++) app.tick(.05,false); document.querySelector('#act').click();"
- }
+  "home": {"at": [10, 6, -30], "r": 46, "az": 0.12, "el": 0.02},
+  "city": {"at": [0, 52, 0], "r": 190, "az": 0.05, "el": 0.16, "city": 1},
+  "bay": {"at": [22, 46, 55], "r": 30, "az": 0.45, "el": 0.05, "city": 1},
+  "roof": {"at": [0, 60, 48], "r": 30, "az": 0.2, "el": 0.45, "city": 1},
+  "core": {"at": [0, 17, 2], "r": 30, "az": 0.3, "el": 0.16, "city": 1},
+  "hoist": {"at": [44, 96, 27], "r": 52, "az": 1.35, "el": 0.05, "city": 1},
+  "belly": {"at": [0, 36, 48], "r": 34, "az": 0.3, "el": -0.5, "city": 1},
+  "low": {"at": [36, 22, -22], "r": 22, "az": 2.1, "el": 0.5, "city": 1},
+  "home1": {"at": [12.7, 72, 47.3], "r": 36, "az": 0.45, "el": 0.12, "city": 1},
+  "lab1": {"at": [47.3, 72, 12.7], "r": 36, "az": 1.558996938995747, "el": 0.12, "city": 1},
+  "x0": {"at": [0, 46, 54], "r": 34, "az": 0.0, "el": 0.04, "city": 1, "xray": 1},
+  "xrain": {"at": [49.9, 44, 20.7], "r": 27, "az": 1.178, "el": 0.06, "city": 1, "xray": 1},
+  "xhome": {"at": [13, 71, 50], "r": 30, "az": 0.262, "el": 0.06, "city": 1, "xray": 1},
+  "xlab": {"at": [47.5, 71, 12.7], "r": 30, "az": 1.309, "el": 0.06, "city": 1, "xray": 1},
+  "wkitchen": {"walk": [20.52, 52.6, 45.62], "yaw": 4.534291735288518, "city": 1},
+  "wlab": {"walk": [-19.7, 48.2, 47.04], "yaw": 8.432078879070655, "city": 1},
+  "wmarsh": {"walk": [-27.07, 43.8, 45.5], "yaw": 4.069689898685965, "city": 1},
+  "wwait": {"walk": [-22.13, 35, 49.5], "yaw": 6.890486225480862, "city": 1},
+  "p-ledge": {"place": "種樹苗的岩台"},
+  "p-city": {"place": "整座城市"},
+  "p-rain": {"place": "雨水站"},
+  "p-five": {"place": "五層生活"},
+  "p-hoist": {"place": "吊裝工地"},
+  "p-core": {"place": "能量核心"},
+  "p-roof": {"place": "屋頂街區"},
+  "p-home": {"place": "居住塔"},
+  "p-lab": {"place": "生態研究塔"},
+  "p-garden": {"place": "花園環"},
+  "t-rain": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('water'); for (let i=0;i<70;i++) app.tick(0.05,false);"},
+  "t-water2": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('water'); for (let n=0;n<1;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-water4": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('water'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-water6": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('water'); for (let n=0;n<5;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-water7": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('water'); for (let n=0;n<6;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-tower1": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('tower'); for (let n=0;n<0;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-tower4": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('tower'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-hoist2": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('hoist'); for (let n=0;n<1;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"},
+  "t-hoist3": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('hoist'); for (let n=0;n<2;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"},
+  "t-hoist4": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('hoist'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<180;i++) app.tick(0.05,false);"},
+  "t-core1": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('core'); for (let n=0;n<0;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<80;i++) app.tick(0.05,false);"},
+  "t-core3": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('core'); for (let n=0;n<2;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<160;i++) app.tick(0.05,false);"},
+  "t-core4": {"at": [0, 50, 0], "r": 100, "js": "app.startTour('core'); for (let n=0;n<3;n++) { document.querySelector('#next').click(); for (let i=0;i<20;i++) app.tick(0.05,false); } for (let i=0;i<120;i++) app.tick(0.05,false);"},
+  "joint": {"at": [42.2, 92.5, 42.7], "r": 9, "az": 1.0, "el": 0.08, "city": 1, "js": "app.spire.rings.st.speed=1; app.spire.rings.st.goal=1; for (let i=0;i<120;i++) app.tick(0.05,false);"},
+  "joint2": {"at": [35.2, 96, 35.5], "r": 14, "az": 1.0, "el": 0.7, "city": 1, "js": "app.spire.rings.st.speed=1; app.spire.rings.st.goal=1; for (let i=0;i<120;i++) app.tick(0.05,false);"},
+  "n-city": {"place": "整座城市", "night": 1},
+  "n-ledge": {"place": "種樹苗的岩台", "night": 1},
+  "n-roof": {"place": "屋頂街區", "js": "app.setNight(true,true);"},
+  "n-five": {"place": "五層生活", "night": 1},
+  "w1": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='屋頂街區').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w2": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='居住塔').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w3": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='生態研究塔').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w4": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='五層生活').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w5": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='雨水站').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w6": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='能量核心').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w7": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='吊裝工地').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "w8": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='花園環').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);"},
+  "m-ledge": {"place": "種樹苗的岩台", "wh": "375x812"},
+  "m-city": {"place": "整座城市", "wh": "375x812"},
+  "m-rain": {"at": [0, 50, 0], "r": 100, "wh": "375x812", "js": "app.startTour('water'); document.querySelector('#next').click(); for (let i=0;i<90;i++) app.tick(0.05,false);"},
+  "m-walk": {"at": [0, 50, 0], "r": 100, "js": "const p=app.PLACES.find(q=>q.name==='花園環').walk; app.rig.setMode('walk',{at:app.toWorld(...p.at),yaw:p.yaw+app.YAW}); for (let i=0;i<40;i++) app.tick(0.05,false);document.querySelector('#stick').hidden=false;", "wh": "375x812"},
+  "m-map": {"place": "屋頂街區", "wh": "375x812", "js": "document.querySelector('#map').click()"},
+  "m-say": {"place": "種樹苗的岩台", "wh": "375x812", "js": "app.tick(0.05,false); app.talk(app.crew[0].o)"},
+  "s-say": {"place": "種樹苗的岩台", "js": "app.tick(0.05,false); app.talk(app.crew[2].o)"},
+  "s-lift": {"at": [0, 50, 0], "r": 100, "js": "const s = app.LIFTS[0].stops.find((q) => q.name.startsWith('5 樓')); app.rig.setMode('walk', { at: s.at, yaw: s.look + 3.7 }); for (let i=0;i<30;i++) app.tick(.05,false); document.querySelector('#act').click();"},
+  "o-open": {"at": [0, 65, 0], "r": 226, "city": 1, "az": 0.02, "el": 0.07},
+  "o-nopen": {"at": [0, 65, 0], "r": 226, "city": 1, "az": 0.02, "el": 0.07, "night": 1, "js": "app.light.update(0,0);app.spire.bloom.flower.now();"},
+  "x-ice": {"at": [-100, 150, -900], "r": 300, "az": 0.12, "el": 0.02, "js": "const s=app.sisters.list[0];app.rig.fly({at:[s.at[0],s.at[1]+50,s.at[2]],r:300,az:0.12,el:0.02},true)"},
+  "x-tide": {"at": [1010, -10, 196], "r": 330, "az": -1.5, "el": 0.12},
+  "x-sand": {"at": [640, 150, -640], "r": 320, "az": -0.7, "el": 0.05},
+  "x-sea": {"fly": [260, 90, 20], "yaw": -1.5, "pitch": -0.1},
+  "v-side": {"at": [0, 50, 0], "r": 100, "js": "const m=app.voyage.mats[0],p=new app.THREE.Vector3(0,1,0).applyMatrix4(m);app.rig.fly({at:p.toArray(),r:62,az:app.voyage.yaws[0]+1.5,el:0.12},true);"},
+  "v-top": {"at": [0, 50, 0], "r": 100, "js": "const m=app.voyage.mats[0],p=new app.THREE.Vector3(0,1,0).applyMatrix4(m);app.rig.fly({at:p.toArray(),r:44,az:app.voyage.yaws[0]+0.6,el:0.6},true);"},
+  "v-front": {"at": [0, 50, 0], "r": 100, "js": "const m=app.voyage.mats[0],p=new app.THREE.Vector3(0,1,0).applyMatrix4(m);app.rig.fly({at:p.toArray(),r:60,az:app.voyage.yaws[0]+2.9,el:-0.06},true);"},
+  "v-over": {"at": [8, 34, -20], "r": 46, "az": 0.1, "el": -0.2, "js": "app.rig.fly({at:[20,40,-60],r:80,az:-0.293,el:-0.14,tall:1},true)"},
+  "v-birds": {"fly": [80, 72, 80], "yaw": 0.5, "pitch": 0.1, "city": 1},
+  "t-table": {"place": "中央的長桌"},
+  "t-ntable": {"place": "中央的長桌", "js": "app.setNight(true,true);"},
+  "t-seat": {"place": "中央的長桌", "js": "app.deeds.eat();await new Promise(r=>setTimeout(r,400));"},
+  "t-walk": {"walk": [1.1, 27.4, 8.1], "yaw": 0.14, "city": 1},
+  "v-ride": {"place": "整座城市", "js": "app.deeds.ride();await new Promise(r=>setTimeout(r,500));for(let i=0;i<200;i++)app.tick(0.05,false);"},
+  "o-dusk": {"at": [0, 65, 0], "r": 226, "city": 1, "az": 0.02, "el": 0.07, "js": "app.setHour('dusk',true);app.light.update(0,0);app.spire.bloom.flower.now();"},
+  "i0": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<20;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001},
+  "i1": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<80;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001},
+  "i2": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<130;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001},
+  "i3": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<170;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001},
+  "i4": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<210;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001},
+  "i5": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<130;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001, "wh": "390x844"},
+  "i6": {"place": "整座城市", "js": "app.opening(true);for(let i=0;i<260;i++)app.tick(0.05,false);const L=document.querySelector('#opening');L.textContent='只是城市，學會了像花一樣開合。';L.style.transition='none';L.classList.add('on');", "dt": 0.001, "wh": "390x844"},
+  "v-ride2": {"place": "整座城市", "js": "app.deeds.ride();await new Promise(r=>setTimeout(r,500));for(let i=0;i<520;i++)app.tick(0.05,false);"},
+  "v-ride3": {"place": "整座城市", "js": "app.deeds.ride();await new Promise(r=>setTimeout(r,500));for(let i=0;i<520;i++)app.tick(0.05,false);app.setNight(true,true);app.light.update(0,0);app.spire.bloom.flower.now();app.rig.g.r=60;app.rig.g.el=.2;"},
+  "x-letter": {"place": "整座城市", "js": "app.deeds.letter('ice');document.querySelectorAll('#picks button')[2].click();for(let i=0;i<125;i++)app.tick(0.05,false);"},
+  "p-tree": {"place": "種樹苗的岩台", "js": "app.deeds.plant();document.querySelector('#treename').value='小芽芽';document.querySelector('#naming').requestSubmit();for(let i=0;i<120;i++)app.tick(0.05,false);"},
+  "t-say0": {"place": "中央的長桌", "js": "app.deeds.eat();await new Promise(r=>setTimeout(r,900));for(let i=0;i<30;i++)app.tick(0.05,false);[...document.querySelectorAll('#picks button')].find(b=>b.textContent==='喝一口湯').click();for(let i=0;i<40;i++)app.tick(0.05,false);"},
+  "t-say1": {"place": "中央的長桌", "js": "app.deeds.eat();await new Promise(r=>setTimeout(r,900));for(let i=0;i<30;i++)app.tick(0.05,false);[...document.querySelectorAll('#picks button')].find(b=>b.textContent==='幫隔壁夾菜').click();for(let i=0;i<40;i++)app.tick(0.05,false);"},
+  "t-say2": {"place": "中央的長桌", "js": "app.deeds.eat();await new Promise(r=>setTimeout(r,900));for(let i=0;i<30;i++)app.tick(0.05,false);[...document.querySelectorAll('#picks button')].find(b=>b.textContent==='說說今天的事').click();for(let i=0;i<40;i++)app.tick(0.05,false);"},
+  "v-near": {"place": "整座城市", "js": "app.deeds.ride();await new Promise(r=>setTimeout(r,500));for(let i=0;i<200;i++)app.tick(0.05,false);for(let i=0;i<30;i++)app.rig.zoom(0.7,innerWidth*0.5,innerHeight*0.45);"},
+  "h-hall": {"at": [9.81, 60.9, 46.65], "r": 4.2, "az": 0.462, "el": 0.12, "city": 1},
+  "h-flat": {"at": [9.15, 64.2, 46.52], "r": 4.0, "az": 0.512, "el": 0.14, "city": 1},
+  "h-kitchen": {"at": [10.05, 67.7, 46.79], "r": 4.0, "az": 0.462, "el": 0.12, "city": 1},
+  "h-twin": {"at": [9.93, 74.5, 45.17], "r": 3.7, "az": 0.322, "el": 0.08, "city": 1},
+  "h-twin2": {"at": [10.03, 74.3, 45.56], "r": 2.4, "az": 0.012, "el": 0.2, "city": 1},
+  "y-ice": {"at": [0, 0, 0], "r": 40, "js": "const s=app.sisters.list[0],q=s.G.localToWorld(new app.THREE.Vector3(0,2,50));app.rig.fly({at:[q.x,q.y,q.z],r:52,az:s.G.rotation.y+0.75,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "y-icen": {"at": [0, 0, 0], "r": 40, "night": 1, "js": "const s=app.sisters.list[0],q=s.G.localToWorld(new app.THREE.Vector3(0,2,50));app.rig.fly({at:[q.x,q.y,q.z],r:52,az:s.G.rotation.y+0.75,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "y-tide": {"at": [0, 0, 0], "r": 40, "js": "const s=app.sisters.list[1],q=s.G.localToWorld(new app.THREE.Vector3(0,9,48));app.rig.fly({at:[q.x,q.y,q.z],r:54,az:s.G.rotation.y+0.7,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "y-tiden": {"at": [0, 0, 0], "r": 40, "night": 1, "js": "const s=app.sisters.list[1],q=s.G.localToWorld(new app.THREE.Vector3(0,9,48));app.rig.fly({at:[q.x,q.y,q.z],r:54,az:s.G.rotation.y+0.7,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "y-sand": {"at": [0, 0, 0], "r": 40, "js": "const s=app.sisters.list[2],q=s.G.localToWorld(new app.THREE.Vector3(0,3,54));app.rig.fly({at:[q.x,q.y,q.z],r:56,az:s.G.rotation.y+0.75,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "y-sandn": {"at": [0, 0, 0], "r": 40, "night": 1, "js": "const s=app.sisters.list[2],q=s.G.localToWorld(new app.THREE.Vector3(0,3,54));app.rig.fly({at:[q.x,q.y,q.z],r:56,az:s.G.rotation.y+0.75,el:0.2},true);for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "k-dock": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.depart(0,18);for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[0].to(0,60,68,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:34,az:V.docks[0].ry+0.9,el:0.22},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-hug": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.depart(0,12);for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[0].to(0,61,59,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:15,az:V.docks[0].ry+0.5,el:0.2},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-far": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.depart(0,14);for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[0].to(0,58,60,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:95,az:V.docks[0].ry+0.5,el:0.16},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-ice": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.depart(1,14);for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[0].to(0,60,66,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:40,az:V.docks[0].ry+-0.8,el:0.24},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-tide": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.clock+=0;const l=V.lines[2];V.clock+=((l.legsT[1]+26+12-(V.clock+180))%240+240)%240;for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[2].to(0,13,64,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:60,az:V.docks[2].ry+0.9,el:0.2},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-room": {"at": [-49.4, 37.4, 20.4], "r": 21, "city": 1, "az": -1.178, "el": 0.06, "js": "app.setXray(true,true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-rise": {"at": [-60, 32, 22], "r": 58, "city": 1, "az": -0.95, "el": 0.16},
+  "k-slide": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.slide();await new Promise(r=>setTimeout(r,500));for(let i=0;i<70;i++)app.tick(0.05,false);"},
+  "k-pier": {"walk": [-28, 59.7, 49], "city": 1, "yaw": 2.62, "js": "app.voyage.depart(0,15);for(let i=0;i<8;i++)app.tick(0.05,false);"},
+  "k-sail": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.sail(2);await new Promise(r=>setTimeout(r,500));for(let i=0;i<500;i++)app.tick(0.05,false);"},
+  "k-off": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage;V.depart(0,-8);for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[0].to(-20,58,70,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:80,az:V.docks[0].ry+0.3,el:0.3},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-sand": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage,l=V.lines[3],o=[0,60,180,120][3];V.clock=2400-o+l.legsT[1]+26+12;for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[3].to(0,6,70,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:75,az:V.docks[3].ry+0.7,el:0.2},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-sand2": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage,l=V.lines[3],o=[0,60,180,120][3];V.clock=2400-o+l.legsT[1]+26+33;for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[3].to(0,10,70,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:110,az:V.docks[3].ry+-0.5,el:0.25},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-icel": {"at": [0, 0, 0], "r": 40, "js": "const V=app.voyage,l=V.lines[1],o=[0,60,180,120][1];V.clock=2400-o+l.legsT[1]+26+12;for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[1].to(0,4,70,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:70,az:V.docks[1].ry+0.6,el:0.2},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "k-iced": {"at": [0, 0, 0], "r": 40, "night": 1, "js": "const V=app.voyage,l=V.lines[1],o=[0,60,180,120][1];V.clock=2400-o+l.legsT[1]+26+14;for(let i=0;i<20;i++)app.tick(0.05,false);const q=V.docks[1].to(0,4,70,new app.THREE.Vector3());app.rig.fly({at:q.toArray(),r:44,az:V.docks[1].ry+-0.6,el:0.2},true);for(let i=0;i<30;i++)app.tick(0.05,false);"},
+  "g-roof": {"at": [11.83, 60.5, 44.45], "r": 24, "city": 1, "az": 0.5, "el": 0.42},
+  "g-story": {"at": [0.0, 60, 42.5], "r": 10, "city": 1, "az": 2.6, "el": 0.42},
+  "g-ring": {"at": [22.8, 60, 39.49], "r": 10, "city": 1, "az": 0.9, "el": 0.3},
+  "g-tai": {"at": [-39.66, 60, 22.91], "r": 12, "city": 1, "az": -0.5, "el": 0.25},
+  "g-pick": {"at": [45.0, 60, -0.01], "r": 11, "city": 1, "az": 2.2, "el": 0.3},
+  "d-0": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.dusk();await new Promise(r=>setTimeout(r,500));for(let i=0;i<100;i++)app.tick(0.05,false);await new Promise(r=>setTimeout(r,1300));"},
+  "d-1": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.dusk();await new Promise(r=>setTimeout(r,500));for(let i=0;i<280;i++)app.tick(0.05,false);await new Promise(r=>setTimeout(r,1300));"},
+  "d-2": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.dusk();await new Promise(r=>setTimeout(r,500));for(let i=0;i<400;i++)app.tick(0.05,false);await new Promise(r=>setTimeout(r,1300));"},
+  "d-3": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.dusk();await new Promise(r=>setTimeout(r,500));for(let i=0;i<540;i++)app.tick(0.05,false);await new Promise(r=>setTimeout(r,1300));"},
+  "d-4": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.dusk();await new Promise(r=>setTimeout(r,500));for(let i=0;i<660;i++)app.tick(0.05,false);await new Promise(r=>setTimeout(r,1300));"},
+  "d-walk": {"at": [0, 0, 0], "r": 30, "js": "app.diary.data.lamp=1;app.setHour('night',true);app.town.t=60;app.deeds.stroll();await new Promise(r=>setTimeout(r,900));for(let i=0;i<20;i++)app.tick(0.05,false);", "night": 1},
+  "d-taste": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.taste();for(let i=0;i<80;i++)app.tick(0.05,false);"},
+  "d-sit": {"at": [0, 0, 0], "r": 30, "js": "app.deeds.sit();for(let i=0;i<80;i++)app.tick(0.05,false);"},
+  "w-eat": {"at": [0, 0, 0], "r": 30, "wh": "740x320", "js": "app.deeds.eat();await new Promise(r=>setTimeout(r,500));for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "w-ship": {"at": [0, 0, 0], "r": 30, "wh": "740x320", "js": "app.deeds.ride();await new Promise(r=>setTimeout(r,500));for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "w-tree": {"at": [0, 0, 0], "r": 30, "wh": "812x375", "js": "app.deeds.plant();await new Promise(r=>setTimeout(r,500));for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "w-taste": {"at": [0, 0, 0], "r": 30, "wh": "360x640", "js": "app.deeds.taste();await new Promise(r=>setTimeout(r,500));for(let i=0;i<60;i++)app.tick(0.05,false);"},
+  "h-beetle": {"at": [0, 104, 52], "r": 34, "city": 1, "az": 0.7, "el": 0.08},
+  "h-deer": {"at": [0, 0, 0], "r": 16, "js": "const d=app.wild.herds[0];app.rig.fly({at:[d.x,d.y+1,d.z],r:13,az:2.4,el:0.5},true);for(let i=0;i<80;i++)app.tick(0.05,false);"},
+  "h-egret": {"at": [0, 0, 0], "r": 10, "js": "const L=app.wild.birds,n=(o)=>L.filter((q)=>Math.hypot(q.x-o.x,q.z-o.z)<14).length,d=[...L].sort((a,b)=>n(b)-n(a))[0];app.rig.fly({at:[d.x,d.y+1,d.z],r:19,az:0.6,el:0.22},true);for(let i=0;i<20;i++)app.tick(0.05,false);"},
+  "h-pool": {"at": [-58, -46, -404], "r": 60, "az": 0.3, "el": 0.3},
+  "h-wood": {"at": [-60, -20, -170], "r": 26, "az": 0.9, "el": 0.2},
+  "h-petal": {"at": [0, 96, 0], "r": 70, "city": 1, "az": 0.9, "el": 0.12},
+  "h-deer2": {"at": [0, 0, 0], "r": 16, "js": "const d=app.wild.herds[5]??app.wild.herds.at(-1);app.rig.fly({at:[d.x,d.y+1,d.z],r:15,az:0.4,el:0.4},true);for(let i=0;i<80;i++)app.tick(0.05,false);"},
+  "h-deer3": {"at": [0, 0, 0], "r": 16, "js": "const d=app.wild.herds[11]??app.wild.herds.at(-1);app.rig.fly({at:[d.x,d.y+1,d.z],r:15,az:2.1,el:0.4},true);for(let i=0;i<80;i++)app.tick(0.05,false);"},
+  "h-deer4": {"at": [0, 0, 0], "r": 16, "js": "const d=app.wild.herds[17]??app.wild.herds.at(-1);app.rig.fly({at:[d.x,d.y+1,d.z],r:15,az:3.8,el:0.4},true);for(let i=0;i<80;i++)app.tick(0.05,false);"}
 }

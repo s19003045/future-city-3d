@@ -5,42 +5,10 @@ import { B, V, PI, TAU, lerp, rnd, seed, dark } from './kit.js';
 import { TOWERS, TR, TF, TBASE, PLINTH, RT, SHAFT, SOLID } from './plan.js';
 import { Field, place } from './skin.js';
 import * as P from './props.js';
+import * as N from './nest.js';
+import { treeTower, budTower, dewTower } from './grown.js';
 
 const { CREAM, PALE, GREY, IRON, ORANGE, WOOD, OAK, STEEL, CYAN, AMBER, BLUE } = P, H = PI / 2, { sin, cos } = Math;
-const wrap = (b, L, a0, len, c, seg = 28) => b.add(new THREE.LatheGeometry(L.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.001), y)), Math.max(3, Math.round((seg * len) / TAU)), a0, len), c);
-const at = (r, a, y = 0) => [sin(a) * r, y, cos(a) * r];
-
-// ---- 外觀 ----
-function base(b, lab) { // 圓形基座、花台、接進城環的管線
-  b.use('tshell').line(0.8).lathe([[9.1, -0.72], [9.1, -0.42], [8.6, -0.4], [8.6, -0.08], [8.5, 0], [6.2, 0], [6.2, -0.06], [0, -0.06]], PALE, 0, 0, 0, { seg: 44 }).use('city'); for (let i = 0; i < 9; i++) { const a = 0.62 + (i / 8) * (TAU - 1.24); if (Math.abs(a - PI) < 0.4) continue; const [x, , z] = at(7.95, a); b.line(0.7).box(2.5, 0.5, 0.85, CREAM, x, 0, z, { r: 0.16, ry: a }).line(0).box(2.2, 0.04, 0.6, '#5c3b22', x, 0.48, z, { ry: a }); for (let k = -1; k <= 1; k++) P.plant(b, x + cos(a) * k * 0.75, 0.46, z - sin(a) * k * 0.75, rnd(0.6, 0.85), 10, k ? undefined : ['#f0b0d0', '#ffd86a', '#86c548']); if (i % 3 === (lab ? 0 : 1)) P.tree(b, x, 0.4, z, 0.95, undefined, true); }
-  [[-1.1, CYAN], [0, BLUE], [1.1, ORANGE]].forEach(([x, c], i) => { P.pipe(b, P.bend([[x, 1.6 + i * 0.3, -6.2], [x, 1.6 + i * 0.3, -7.6], [x, -0.9, -7.6 - i * 0.02], [x, -1.6, -7.6]], 0.5), 0.26, c, i ? 'city' : 'flow', 20); b.use('city'); P.flange(b, x, 0.12, -7.6, 0.28); P.flange(b, x, 1.0, -7.6, 0.26); });
-}
-function tier(b, i, R, R2, o) { // 一層樓：下緣、窗帶、直的圓肋、上緣和往內縮的小屋簷。o.gap 是正面留空的寬度（角度）
-  const y = i * TF, a0 = o.gap ?? 0, len = TAU - a0 * 2, w0 = o.w0 ?? 0.75, w1 = o.w1 ?? 2.72; b.line(0).use('tshell'); wrap(b, [[R, y - (i ? 0.12 : 0)], [R + 0.04, y + 0.06], [R + 0.04, y + w0 - 0.08], [R - 0.06, y + w0]], a0, len, o.c ?? CREAM, 40); wrap(b, [[R - 0.06, y + w1], [R + 0.06, y + w1 + 0.1], [R + 0.1, y + TF - 0.3], [R + 0.02, y + TF - 0.12], [R2 - 0.1, y + TF - 0.1]], 0, TAU, o.c ?? CREAM, 40); b.use('tpane'); wrap(b, [[R - 0.16, y + w0], [R - 0.16, y + w1]], a0, len, '#9fd0ea', 40);
-  const n = o.n; b.use('tshell'); for (let k = 0; k < n; k++) { const a = ((k + 0.5) / n) * TAU, d = Math.min(a, TAU - a); if (d < Math.max(a0, o.balcony ? 0.42 : 0)) continue; const [x, , z] = at(R - 0.02, a); if (o.trio) for (const q of [-1, 0, 1]) { const t = a + q * o.trio; b.line(q ? 0 : 0.6).box(q ? 0.09 : 0.42, w1 - w0 + 0.1, q ? 0.12 : 0.34, q ? GREY : CREAM, ...at(R - (q ? 0.08 : 0.02), t, y + w0 - 0.05), { r: q ? 0 : 0.12, ry: t }); } else b.line(0.6).add(new THREE.CapsuleGeometry(0.2, w1 - w0 - 0.1, 3, 10), CREAM, x, y + (w0 + w1) / 2, z); }
-}
-const hang = (b, x, y, z, a, n = 5) => { b.use('tleaf').line(0); for (let i = 0; i < n; i++) P.leafy(b, x + (i / (n - 1) - 0.5) * cos(a) * 1.0, y, z - (i / (n - 1) - 0.5) * sin(a) * 1.0, a + rnd(-0.6, 0.6), rnd(-0.1, 0.6), rnd(0.5, 0.85), 0.13, P.LEAF[i % 4], 1.1); b.use('tshell'); };
-function homeOut() {
-  seed(301); const b = B(), R = TR.home; b.out = true; base(b, false);
-  for (let i = 0; i < 7; i++) { const y = i * TF; tier(b, i, R[i], i < 6 ? R[i + 1] : 4.2, { n: 20, gap: i === 0 ? 0.27 : 0, balcony: i > 0, w1: i === 6 ? 2.85 : 2.72, w0: i === 6 ? 0.55 : 0.75 });
-    if (i) { // 正面暖色的陽台：木框、欄杆、垂下來的植物
-      const r = R[i], w = 2.05 - i * 0.07; b.use('tshell').line(0.7).box(w * 2 + 0.5, TF - 0.35, 0.5, '#e8c79a', 0, y, r - 0.28, { r: 0.2 }).use('tpane').line(0).box(w * 2 - 0.1, TF - 1, 0.1, '#ffd9a0', 0, y + 0.25, r - 0.04).use('tshell').line(0.5); for (const s of [-1, 0, 1]) b.box(0.13, TF - 0.9, 0.14, OAK, s * (w - 0.1), y + 0.2, r); b.box(w * 2 + 0.1, 0.13, 0.16, OAK, 0, y + TF - 0.8, r).line(0.8).box(w * 2 + 0.6, 0.24, 1.3, PALE, 0, y - 0.14, r + 0.5, { r: 0.1 }).box(w * 2 + 0.6, 0.62, 0.13, PALE, 0, y + 0.1, r + 1.08, { r: 0.06 }); for (const s of [-1, 1]) b.box(0.13, 0.62, 1.1, PALE, s * (w + 0.23), y + 0.1, r + 0.55, { r: 0.06 }); b.line(0).use('glowS').box(w * 1.3, 0.07, 0.1, '#ffdf9a', 0, y + TF - 0.62, r + 0.1).use('city'); for (const s of [-0.6, 0.55]) { hang(b, s * w, y + 0.74, r + 1.1, 0, 6); P.plant(b, s * w, y + 0.68, r + 0.98, 0.5, 9); } }
-    if (i) for (const a of [1.15, -1.15, 2.4, -2.4]) { const q = a + (i % 2) * 0.35, [x, , z] = at(R[i - 1] - 0.1, q, 0); hang(b, x, y + 0.05, z, q, 4); } }
-  // 大門：圓拱
-  { const r = R[0]; b.use('tshell').line(1); const S = new THREE.Shape(); S.moveTo(-2.1, 0); S.lineTo(-2.1, 1.9); S.absarc(0, 1.9, 2.1, PI, 0, true); S.lineTo(2.1, 0); S.lineTo(1.45, 0); S.lineTo(1.45, 1.75); S.absarc(0, 1.75, 1.45, 0, PI, false); S.lineTo(-1.45, 0); S.closePath(); b.add(new THREE.ExtrudeGeometry(S, { depth: 1.5, bevelEnabled: false, curveSegments: 14 }), PALE, 0, 0, r - 0.9).line(0).use('glowS').tube(Array.from({ length: 13 }, (_, i) => { const a = PI - (i / 12) * PI; return [cos(a) * 1.75, 1.85 + sin(a) * 1.75, r + 0.63]; }), 0.06, '#ffdf9a', { seg: 20, tube: 5 }).use('city'); for (const s of [-1, 1]) P.pot(b, s * 2.75, 0, r + 0.9, 0.95, 14); }
-  // 圓頂帽：裡面是水箱
-  b.use('tshell').line(1).lathe([[4.35, 0], [4.4, 0.25], [3.9, 0.55], [3.7, 1.1], [2.9, 1.9], [1.5, 2.35], [0, 2.45]], PALE, 0, 7 * TF - 0.15, 0, { seg: 36 }).line(0.6); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; b.tube([at(3.95, a, 7 * TF + 0.5), at(3.1, a, 7 * TF + 1.7), at(1.4, a, 7 * TF + 2.32)], 0.11, CREAM, { seg: 8, tube: 6 }); } b.line(0).use('glowS').ring(4.05, 0.07, CYAN, 0, 7 * TF + 0.32, 0, { rx: H, seg: 40, tube: 5 }).use('city'); return b;
-}
-function dome(b, y, R, h) { // 玻璃溫室：一根一根的弧形骨架
-  b.use('dome').line(0); wrap(b, Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * H; return [R * cos(a) ** 0.8, y + 0.5 + sin(a) * h]; }), 0, TAU, '#c4f0ff', 30); b.use('city').line(0.6); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; b.tube(Array.from({ length: 8 }, (_, k) => { const q = (k / 7) * H; return at(Math.max(0.3, (R + 0.03) * cos(q) ** 0.8), a, y + 0.5 + sin(q) * (h + 0.03)); }), 0.085, PALE, { seg: 12, tube: 6 }); } for (const q of [0.45, 0.95]) b.ring((R + 0.03) * cos(q) ** 0.8, 0.06, PALE, 0, y + 0.5 + sin(q) * h, 0, { rx: H, seg: 32, tube: 5 }); b.cyl(0.42, 0.55, 0.3, PALE, 0, y + 0.45 + h, 0, { seg: 14 });
-}
-function labOut() {
-  seed(302); const b = B(), R = TR.lab; b.out = true; base(b, true);
-  for (let i = 0; i < 6; i++) { tier(b, i, R[i], i < 5 ? R[i + 1] : 4.15, { n: 11, trio: 0.075, gap: i === 0 ? 0.3 : 0, w0: 0.7, w1: 2.62, c: i % 2 ? CREAM : PALE }); const y = (i + 1) * TF; if (i < 5) for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU + i * 0.4, r = (R[i] + R[i + 1]) / 2 + 0.1, [x, , z] = at(r, a); b.use('tshell').line(0.5).box(1.35, 0.32, 0.42, PALE, x, y - 0.12, z, { r: 0.08, ry: a }); hang(b, x, y + 0.2, z, a, 4); P.plant(b, x, y + 0.16, z, 0.4, 7); } }
-  b.line(0).use('glowS'); for (const i of [0, 2, 4]) b.ring(R[i] + 0.13, 0.05, CYAN, 0, (i + 1) * TF - 0.36, 0, { rx: H, seg: 44, tube: 5 }); b.use('tshell').line(0.9); wrap(b, [[3.9, 6 * TF - 0.12], [4.2, 6 * TF - 0.05], [4.2, 6 * TF + 0.5], [3.95, 6 * TF + 0.55]], 0, TAU, PALE, 36); dome(b, 6 * TF, 4.0, 4.5);
-  // 大門：有稜角的玻璃拱
-  const r = R[0], S = new THREE.Shape(), Q = [[-2.3, 0], [-2.3, 1.9], [-1.2, 3.1], [1.2, 3.1], [2.3, 1.9], [2.3, 0], [1.75, 0], [1.75, 1.7], [0.95, 2.6], [-0.95, 2.6], [-1.75, 1.7], [-1.75, 0]]; Q.forEach(([x, y], i) => (i ? S.lineTo(x, y) : S.moveTo(x, y))); S.closePath(); b.use('tshell').line(1).add(new THREE.ExtrudeGeometry(S, { depth: 1.7, bevelEnabled: false }), PALE, 0, 0, r - 0.9).use('dome').line(0); for (const s of [-1, 1]) b.quad([s * 1.75, 0, r + 0.2], [s * 1.0, 0, r + 0.2], [s * 1.0, 2.5, r + 0.2], [s * 1.75, 1.7, r + 0.2], '#a8e4ff'); b.use('glowS').box(1.9, 0.08, 0.1, CYAN, 0, 2.72, r + 0.82).use('city'); for (const s of [-1, 1]) P.pot(b, s * 3, 0, r + 0.7, 0.95, 14); return b;
-}
 
 // ---- 內部 ----
 const half = (b, R, y, c, th = 0.28) => { const S = new THREE.Shape(); S.moveTo(-R, 0); S.absarc(0, 0, R, PI, 0, true); S.closePath(); b.line(0).add(new THREE.ExtrudeGeometry(S, { depth: th, bevelEnabled: false, curveSegments: 20 }), c, 0, y, 0.18, { rx: H }); }; // 半圓形的樓板
@@ -51,20 +19,36 @@ function shaft(b, floors, R) { // 電梯井、折返樓梯、管線
 }
 const plate = (b, k, i, L) => { SOLID[`${k}${i}`] = L; void b; };
 function homeIn() {
-  seed(303); const b = B(), R = TR.home, C = ['#ead9bd', '#e4d2ba', '#f0dcb4', '#d8dccb', '#eed6bc', '#d5dde0', '#dfe8cf']; b.use('room'); for (let i = 0; i < 7; i++) { half(b, R[i] - 0.3, i * TF, i === 6 ? '#8fb85a' : i === 0 ? '#dccab0' : WOOD); back(b, R[i] - 0.3, i * TF, C[i]); for (const x of [-2.6, -0.5]) if (i < 6) P.lamp(b, x, i * TF + TF - 0.3, 2.3, 0.35); } shaft(b, 7, R); half(b, 4.1, 7 * TF, PALE);
+  seed(303); const b = B(), R = TR.home, C = ['#ead9bd', '#e4d2ba', '#f0dcb4', '#d8dccb', '#eed6bc', '#d5dde0', '#dfe8cf']; b.use('room');
+  for (let i = 0; i < 7; i++) {
+    const y = i * TF; half(b, R[i] - 0.3, y, i === 6 ? '#8fb85a' : i === 0 ? '#dccab0' : WOOD);
+    if (i === 4) { const W = R[4] - 0.35; b.line(0.6).box(W - 3.0, TF - 0.28, 0.16, C[4], -(W + 3.0) / 2, y, 0.22).box(W + 1.2, TF - 0.28, 0.16, C[4], (W - 1.2) / 2, y, 0.22).box(1.8, TF - 2.95, 0.16, C[4], -2.1, y + 2.7, 0.22); } else back(b, R[i] - 0.3, y, C[i]);
+    if (i < 6) for (const x of [-2.6, -0.5]) N.berry(b, x, y + TF - 0.3, 2.4);
+  }
+  shaft(b, 7, R); half(b, 4.1, 7 * TF, PALE);
   for (const [x, c, m] of [[4.35, CYAN, 'flow'], [4.7, ORANGE, 'room']]) { P.pipe(b, [[x - 0.35, 0.1, 0.5], [x - 0.35, 12, 0.5], [x - 0.35 - 0.25, 24, 0.5]], 0.11, c, m, 14); b.use('room'); }
   let y = 0; // 門廳與收件區
-  P.shelf(b, -3.6, y, 0.72, 2.2, 2.6, 0, 'box'); P.counter(b, -4.3, y, 2.6, 2.3, 1.1, WOOD); for (const [x, z, s] of [[-2.2, 0.85, 0.7], [-1.5, 0.85, 0.55], [-2.1, 0.85, 0.5]]) P.crate(b, x, z === 0.85 && s === 0.5 ? y + 0.56 : y, z, s); b.line(0.7).cyl(0.75, 0.6, 0.55, PALE, -2.2, y, 4.0, { seg: 18 }); P.tree(b, -2.2, y + 0.4, 4.0, 0.85); P.rug(b, 0, y, 4.2, 2, 2.4, '#7fa8a0'); P.sofa(b, 2.6, y, 3.4, 2, -H * 0.9, '#e8b27a');
+  N.moss(b, -5.2, 0.6, y + 0.3, y + 2.8, 0.31, { dots: 22 }); N.boughs(b, -3.6, y, 0.78, 2.2, 2.6, 4, 'box'); N.stump(b, -4.3, y, 2.7, 0.62); for (const [x, z, s] of [[-2.2, 0.95, 0.42], [-1.5, 0.9, 0.34]]) b.line(0.6).ball(s, '#d8b07a', x, y + s * 0.8, z, { seg: 12, scale: [1.05, 0.85, 1] }).line(0).ring(s * 0.9, 0.03, '#7f9f56', x, y + s * 0.9, z, { rx: H, seg: 16, tube: 4 });
+  b.line(0.7).cyl(0.75, 0.6, 0.55, PALE, -2.2, y, 4.0, { seg: 18 }); P.tree(b, -2.2, y + 0.4, 4.0, 0.85); P.rug(b, 0, y, 4.2, 2, 2.4, '#7fa8a0'); for (const [x, z, c] of [[2.6, 3.0, '#e8b27a'], [2.4, 3.9, '#8fb0a8'], [3.3, 3.5, '#e8a0b0']]) N.cap(b, x, y, z, c);
   plate(b, 'home', 0, [[-5.4, -3.2, 0, 3.6], [-3.2, -1.1, 0, 1.25], [-2.9, -1.5, 3.3, 4.7]]);
-  const flat = (i, k) => { const y = i * TF, r = R[i]; P.bed(b, -r + 2.2, y, 1.9, 0, ['#8fc0b0', '#e8a878', '#8fb0d8'][k]); P.rug(b, -1.2, y, 2.8, 2, 1.8, ['#d8b48a', '#8fb0a8', '#d89a8a'][k]); P.desk(b, -r + 3.6 + 0.4, y, 0.75, 1.7); screen2(b, -r + 3.9, y + 0.97, 0.6); P.chair(b, -r + 3.9, y, 1.55, PI, '#d9764a'); P.shelf(b, -0.05, y, 0.62, 0.8, 2.2, 0, 'book'); P.pot(b, -0.3, y, r - 1.5, 0.7, 12); b.line(0.5).box(1.1, 0.75, 0.05, OAK, -r + 2.2, y + 1.75, 0.33).line(0).box(0.96, 0.6, 0.06, ['#7fc0d8', '#f0c878', '#9fc88a'][k], -r + 2.2, y + 1.82, 0.34); if (k === 1) { P.table(b, -1.2, y, 3.2, 0.62); P.meal(b, -1.2, y + 0.92, 3.2); P.chair(b, -2.1, y, 3.3, H); P.chair(b, -0.35, y, 3.3, -H); } plate(b, 'home', i, [[-r, -r + 3.15, 0, 3.1], [-r + 3.15, -r + 4.9, 0, 1.2], ...(k === 1 ? [[-1.8, -0.6, 2.6, 3.8]] : [])]); };
-  const screen2 = (b, x, y, z) => { P.screen(b, x, y, z, 0.7, 0.45, 0, '#1d5f78', 1); b.use('room'); }; flat(1, 0); flat(3, 1); flat(5, 2);
-  y = 2 * TF; // 共享廚房
-  P.counter(b, -3.9, y, 0.78, 1.7); P.stove(b, -2.3, y, 0.8); P.counter(b, -1.0, y, 0.78, 1.2); for (let i = 0; i < 5; i++) b.line(0.3).cyl(0.07, 0.07, 0.24, ['#e8764a', '#8ac04a', '#ffd06a', '#8fc8e8', PALE][i], -4.5 + i * 0.28, y + 1, 0.75, { seg: 8 }); b.line(0.5).box(1.7, 0.6, 0.35, WOOD, -4.0, y + 1.85, 0.5, { r: 0.03 }); for (const [x, z] of [[-3.2, 3.5], [-0.8, 4.3]]) { P.table(b, x, y, z, 0.72); P.meal(b, x, y + 0.92, z); for (const a of [0.7, 2.6, 4.6]) P.chair(b, x + sin(a) * 1.02, y, z + cos(a) * 1.02, a + PI, a > 4 ? '#e8b27a' : '#efe3d2'); } plate(b, 'home', 2, [[-5, -0.3, 0, 1.25], [-3.95, -2.45, 2.75, 4.25], [-1.55, -0.05, 3.55, 5.05]]);
-  y = 4 * TF; // 客廳
-  P.rug(b, -2, y, 2.7, 3, 2.2, '#c98a6a'); P.sofa(b, -2.2, y, 4.0, 2.6, PI, '#8fb0a8'); P.sofa(b, -4.0, y, 2.5, 1.7, H, '#efe3d2'); P.table(b, -2.1, y, 2.6, 0.55, 0.5); P.screen(b, -2.1, y + 0.9, 0.42, 1.9, 1.1, 0, '#2a6a4a', 3); b.use('room').line(0.7).box(2.2, 0.5, 0.45, WOOD, -2.1, y, 0.62, { r: 0.04 }); P.shelf(b, -0.2, y, 0.62, 0.9, 2.3); P.pot(b, -4.2, y, 1.0, 0.8, 14); plate(b, 'home', 4, [[-3.5, -0.9, 3.5, 4.5], [-4.5, -3.5, 1.6, 3.4], [-2.65, -1.55, 2.05, 3.15]]);
+  const flat = (i, k) => {
+    const y = i * TF, r = R[i]; N.moss(b, -r + 0.9, 0.55, y + 0.5, y + 2.85, 0.31, { tone: k, dots: 24 }); N.nest(b, -r + 2.2, y, 1.75, ['#8fc0b0', '#f0b088', '#8fb0d8'][k]); P.rug(b, -1.2, y, 2.8, 2, 1.8, ['#d8b48a', '#8fb0a8', '#d89a8a'][k]);
+    N.stump(b, -r + 3.95, y, 0.85, 0.52, 0.9); b.line(0.4).box(0.42, 0.3, 0.03, '#e8f6d8', -r + 3.9, y + 0.98, 0.72, { rx: -0.3, r: 0.05 }).use('glow').line(0); for (let q = 0; q < 3; q++) b.box(0.26 - q * 0.05, 0.02, 0.01, '#c8ffa0', -r + 3.9, y + 1.08 + q * 0.06, 0.75 - q * 0.02); b.use('room'); // 葉子做的信
+    N.cap(b, -r + 3.9, y, 1.6, ['#e8a878', '#8fc0b0', '#e8a0b0'][k]); N.boughs(b, -0.1, y, 0.66, 0.8, 2.2, 4, 'book'); P.pot(b, -0.3, y, r - 1.5, 0.7, 12);
+    if (k === 1) { N.stump(b, -1.2, y, 3.2, 0.6); P.meal(b, -1.2, y + 0.92, 3.2); N.cap(b, -2.1, y, 3.3); N.cap(b, -0.35, y, 3.3, '#8fb0a8'); }
+    plate(b, 'home', i, [[-r, -r + 3.15, 0, 3.1], [-r + 3.15, -r + 4.9, 0, 1.2], ...(k === 1 ? [[-1.8, -0.6, 2.6, 3.8]] : [])]);
+  }; flat(1, 0); flat(3, 1); flat(5, 2);
+  y = 2 * TF; // 共享廚房：泥爐在中間，誰煮都可以
+  N.moss(b, -5.2, 0.5, y + 1.6, y + 2.9, 0.31, { tone: 2, dots: 16 }); N.hearth(b, -2.3, y, 0.95, 0.82); N.boughs(b, -4.0, y, 0.72, 1.5, 2.2, 4); N.boughs(b, -0.75, y, 0.72, 0.9, 2.0, 3); N.herbs(b, -4.8, -0.2, y + 2.9, 1.5, 9);
+  for (const [x, z] of [[-3.2, 3.5], [-0.8, 4.3]]) { N.stump(b, x, y, z, 0.72); P.meal(b, x, y + 0.92, z); for (const a of [0.7, 2.6, 4.6]) N.cap(b, x + sin(a) * 1.05, y, z + cos(a) * 1.05, a > 4 ? '#e8b27a' : '#8fc0b0'); }
+  plate(b, 'home', 2, [[-5, -0.3, 0, 1.75], [-3.95, -2.45, 2.75, 4.25], [-1.55, -0.05, 3.55, 5.05]]);
+  y = 4 * TF; // 客廳：一張桌子，一半在這裡，一半在潮城
+  N.twinWindow(b, -2.1, y, 0.3); N.moss(b, -5.0, -3.1, y + 0.3, y + 2.9, 0.31, { tone: 1, dots: 10 }); N.moss(b, -1.1, 0.6, y + 0.3, y + 2.9, 0.31, { tone: 1, dots: 10 }); P.rug(b, -2, y, 2.6, 3, 2.2, '#c98a6a');
+  for (const [x, z, c] of [[-2.95, 1.0, '#e8b27a'], [-1.25, 1.0, '#8fc0b0'], [-2.1, 1.85, '#e8a0b0']]) N.cap(b, x, y, z, c); N.stump(b, -0.2, y, 3.3, 0.5, 0.6, 4); for (const [x, z, c] of [[-0.75, 4.0, '#e8b27a'], [0.35, 3.9, '#8fc0b0'], [-3.9, 2.6, '#e8a0b0']]) N.cap(b, x, y, z, c); P.pot(b, -4.2, y, 1.0, 0.8, 14); P.pot(b, -3.6, y, 3.5, 0.7, 12);
+  plate(b, 'home', 4, [[-0.7, 0.3, 2.8, 3.8], [-2.9, -1.3, 0, 1.5]]);
   y = 6 * TF; // 空中花園
-  P.tree(b, -2.9, y, 1.6, 1.0, ['#e8a0b8', '#f0b8c8', '#e58aa8']); P.tree(b, -0.9, y, 1.1, 0.85); for (let i = 0; i < 16; i++) { const a = -1.4 + (i / 15) * 2.6; P.plant(b, sin(a) * 3.6, y, cos(a) * 3.6, rnd(0.5, 0.8), 9, i % 3 ? undefined : ['#f0b0d0', '#ffd86a', '#c9a0e8']); } b.line(0.6).box(1.9, 0.12, 0.55, OAK, -1.5, y + 0.5, 2.6, { r: 0.04 }); for (const s of [-1, 1]) b.box(0.12, 0.5, 0.5, GREY, -1.5 + s * 0.75, y, 2.6); plate(b, 'home', 6, [[-3.3, -2.5, 1.2, 2.0]]);
-  P.drum(b, 0.2, 7 * TF, 1.2, 1.15, 1.2, '#2fa6e0'); return b;
+  P.tree(b, -2.9, y, 1.6, 1.0, ['#e8a0b8', '#f0b8c8', '#e58aa8']); P.tree(b, -0.9, y, 1.1, 0.85); for (let i = 0; i < 16; i++) { const a = -1.4 + (i / 15) * 2.6; P.plant(b, sin(a) * 3.6, y, cos(a) * 3.6, rnd(0.5, 0.8), 9, i % 3 ? undefined : ['#f0b0d0', '#ffd86a', '#c9a0e8']); } for (const [x, z] of [[-2.2, 2.7], [-1.4, 2.9], [-0.7, 2.5]]) N.cap(b, x, y, z, '#d8b07a', 1.1); plate(b, 'home', 6, [[-3.3, -2.5, 1.2, 2.0]]);
+  P.drum(b, 0.2, 7 * TF, 1.2, 1.0, 0.7, '#2fa6e0'); return b;
 }
 // 螢幕上的動物：鹿、鳥、狐狸
 const beast = (b, x, y, z, k) => { const m = b.mt, c = '#c8ffdc'; b.use('glow').line(0); if (k === 0) { b.box(0.34, 0.16, 0.01, c, x, y, z); for (const s of [-0.13, -0.05, 0.08, 0.14]) b.box(0.03, 0.2, 0.01, c, x + s, y - 0.18, z); b.box(0.07, 0.2, 0.01, c, x + 0.17, y + 0.1, z, { rz: -0.4 }).box(0.14, 0.07, 0.01, c, x + 0.25, y + 0.27, z).box(0.02, 0.16, 0.01, c, x + 0.21, y + 0.33, z, { rz: 0.3 }).box(0.02, 0.16, 0.01, c, x + 0.25, y + 0.33, z, { rz: -0.3 }); } else if (k === 1) { b.ball(0.1, '#ffe0a8', x, y + 0.08, z, { seg: 9, scale: [1.6, 0.8, 0.1] }); for (const s of [-1, 1]) b.box(0.34, 0.05, 0.01, '#ffe0a8', x + s * 0.18, y + 0.14, z, { rz: s * 0.45 }); } else { b.ball(0.12, '#ffb878', x, y + 0.05, z, { seg: 9, scale: [1.7, 0.8, 0.1] }).ball(0.08, '#ffb878', x + 0.24, y + 0.16, z, { seg: 8, scale: [1, 1, 0.1] }).box(0.05, 0.1, 0.01, '#ffb878', x + 0.2, y + 0.22, z).box(0.05, 0.1, 0.01, '#ffb878', x + 0.28, y + 0.22, z).ball(0.08, '#ffe8d0', x - 0.27, y + 0.1, z, { seg: 8, scale: [2, 0.7, 0.1] }); } b.use(m); };
@@ -88,7 +72,9 @@ function labIn() {
 }
 
 export function makeTowers(scene) {
-  const y = TBASE + PLINTH, m = (t) => place(sin(t.phi) * RT, y, cos(t.phi) * RT, t.phi), F = {}; for (const [k, out, inn] of [['home', homeOut, homeIn], ['lab', labOut, labIn]]) { const L = TOWERS.filter((t) => t.kind === k), M = L.map(m); F[k] = { L, out: new Field(scene, out(), M, { near: 36, cast: true }), inn: new Field(scene, inn(), M, { near: 30 }) }; }
-  return { F, room: null, update() {}, show(cam, want, hide, far) { for (const k in F) { F[k].out.update(cam, hide ? () => false : null, far); F[k].inn.update(cam, (i) => !!want?.(F[k].L[i])); } } };
+  const y = TBASE + PLINTH, m = (t) => place(sin(t.phi) * RT, y, cos(t.phi) * RT, t.phi), F = {}, out = {};
+  for (const [k, inn] of [['home', homeIn], ['lab', labIn]]) { const L = TOWERS.filter((t) => t.kind === k); F[k] = { L, inn: new Field(scene, inn(), L.map(m), { near: 30 }) }; }
+  for (const [k, make] of [['tree', treeTower], ['bud', budTower], ['dew', dewTower]]) out[k] = new Field(scene, make(), TOWERS.filter((t) => t.form === k).map(m), { near: 36, cast: true });
+  return { F, out, room: null, update() {}, show(cam, want, hide, far) { for (const k in out) out[k].update(cam, hide ? () => false : null, far); for (const k in F) F[k].inn.update(cam, (i) => !!want?.(F[k].L[i])); } };
 }
 void V; void lerp; void AMBER;

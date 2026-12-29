@@ -5,7 +5,7 @@ import { AIR, GRAIN, V, clamp, ease, lerp } from './kit.js';
 // [進度, 天頂, 靠太陽的天邊, 另一邊的天邊, 霧, 主光, 主光強度, 天光, 地面反光, 天光強度, 夜, 邊光, 半空]
 const LOOK = [
   [0, '#1f5fb8', '#ffd48c', '#a8d4f2', '#c6d8e4', '#ffdcae', 3.0, '#c0d8f8', '#94987c', 1.5, 0, '#ffdca4', '#6fb2ea'],
-  [0.45, '#3a4a9a', '#ff9d6a', '#8a7cc0', '#a88aa8', '#ff9a62', 1.9, '#a49ad0', '#6a5660', 1.35, 0.42, '#ffb080', '#b0709c'],
+  [0.45, '#3f549e', '#ffb070', '#9a92cc', '#b39cb4', '#ffb27c', 2.05, '#b0a8d8', '#746458', 1.45, 0.42, '#ffc08c', '#c48ea6'],
   [0.75, '#141f4e', '#6a4f8a', '#2a3a78', '#2c3666', '#93a4e4', 0.9, '#5a6cb8', '#34384a', 1.2, 0.92, '#9ab4f4', '#33478e'],
   [1, '#0a1638', '#27437c', '#1a2f62', '#1c2d58', '#94b0ee', 1.05, '#5674bc', '#2c3a4a', 1.2, 1, '#9cc4ff', '#1a3474'],
 ].map((r) => r.map((v) => (typeof v === 'string' ? new THREE.Color(v) : v)));
@@ -29,18 +29,19 @@ export function makeLight(scene) {
   sky.frustumCulled = false; sky.renderOrder = 5; sky.raycast = () => {}; scene.add(sky, sun, sun.target, hemi); scene.fog = new THREE.Fog('#fff', 90, 1500);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; const cam = sun.shadow.camera; cam.near = 1; cam.far = 620;
   // 夜裡靠近看得到的三盞燈：觀測站、平板、工具箱旁的營燈
-  const lamps = [[-5.6, 2.1, -8.6, '#ffb562', 9, 9], [-1.1, 0.95, -0.35, '#7fdcff', 1.6, 2.6], [0.75, 0.85, 1.25, '#ffc070', 4.2, 5]].map(([x, y, z, c, k, d]) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
-  const st = { k: 0, from: 0, goal: 0, u: 1, focus: V(), size: 12 }, now = [], dir = V(), r = V(), u = V(), day = V(-0.78, 0.62, 0.3).normalize(), moon = V(0.42, 0.72, 0.36).normalize();
+  const lamps = [[-5.6, 2.1, -8.6, '#ffb562', 9, 9], [-1.1, 0.95, -0.35, '#7fdcff', 1.6, 2.6], [0.75, 0.85, 1.25, '#ffc070', 4.2, 5]].map(([x, y, z, c, k, d]) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); l.userData.k = k; l.userData.p = [x, y, z]; scene.add(l); return l; });
+  const st = { k: 0, from: 0, goal: 0, u: 1, focus: V(), eye: V(), size: 12 }, now = [], dir = V(), r = V(), u = V(), day = V(-0.78, 0.62, 0.3).normalize(), moon = V(0.42, 0.72, 0.36).normalize();
   return {
-    st, sun, sky, go(k, fast) { if (fast) { st.k = st.goal = k; st.u = 1; return; } st.from = st.k; st.goal = k; st.u = 0; }, get moving() { return st.u < 1; },
+    st, sun, sky, go(k, fast, sec = 4.2) { st.sec = sec; if (fast) { st.k = st.goal = k; st.u = 1; return; } st.from = st.k; st.goal = k; st.u = 0; }, get moving() { return st.u < 1; },
     update(dt, t) {
-      if (st.u < 1) { st.u = Math.min(1, st.u + dt / 4.2); st.k = lerp(st.from, st.goal, ease(st.u)); } const N = at(st.k, now), night = N[10]; AIR.time.value = t; AIR.night.value = night;
+      if (st.u < 1) { st.u = Math.min(1, st.u + dt / st.sec); st.k = lerp(st.from, st.goal, ease(st.u)); } const N = at(st.k, now), night = N[10]; AIR.time.value = t; AIR.night.value = night;
       // 日月交接的那一刻，主光先暗到底再換方向，影子才不會跳
       const swap = clamp(Math.abs(st.k - 0.62) / 0.1); dir.copy(st.k < 0.62 ? day : moon); if (st.k < 0.62) dir.y = lerp(0.62, 0.2, st.k / 0.62), dir.normalize(); sun.color.copy(N[5]); sun.intensity = N[6] * swap; hemi.color.copy(N[7]); hemi.groundColor.copy(N[8]); hemi.intensity = N[9]; scene.fog.color.copy(N[4]); AIR.rim.value.copy(N[11]); AIR.rimK.value = 0.34; AIR.fill.value.setRGB(0.62, 0.72, 1).multiplyScalar(0.3 * night);
       const S = sky.material.uniforms; S.top.value.copy(N[1]); S.low.value.copy(N[2]); S.off.value.copy(N[3]); S.mid.value.copy(N[12]); S.sunC.value.copy(N[5]); S.up.value = clamp(1 - st.k * 1.8);
       // 影子只算鏡頭看著的那一塊，並對齊格點，移動時不會抖
       const z = st.size, tx = (2 * z) / 2048; r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); const f = st.focus, a = Math.round(f.dot(r) / tx) * tx, b = Math.round(f.dot(u) / tx) * tx; sun.target.position.set(0, 0, 0).addScaledVector(r, a).addScaledVector(u, b).addScaledVector(dir, f.dot(dir)); sun.position.copy(sun.target.position).addScaledVector(dir, 300); if (cam.right !== z) { cam.left = cam.bottom = -z; cam.right = cam.top = z; cam.updateProjectionMatrix(); sun.shadow.normalBias = z > 80 ? 0.2 : z > 25 ? 0.06 : 0.02; sun.shadow.bias = z > 80 ? -0.0004 : -0.0001; }
-      lamps.forEach((l, i) => (l.intensity = l.userData.k * night * (0.95 + 0.05 * Math.sin(t * 7 + i * 2))));
+      // 在長桌旁邊時，把其中一盞搬過去照大家的臉（岩台那時候看不到）
+      const near = clamp(1 - (Math.hypot(st.eye.x - 62, (st.eye.y + 20) * 1.4, st.eye.z + 196) - 14) / 14); lamps.forEach((l, i) => { l.intensity = l.userData.k * night * (0.95 + 0.05 * Math.sin(t * 7 + i * 2)); if (i) return; const T = near > 0; if (T !== l.userData.T) { l.userData.T = T; l.position.set(...(T ? [62, -18.4, -196] : l.userData.p)); l.distance = T ? 13 : 9; l.color.set(T ? '#ffc98a' : '#ffb562'); } if (T) l.intensity = near * lerp(13, 17, night); });
     },
   };
 }

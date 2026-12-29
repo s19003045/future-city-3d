@@ -60,7 +60,7 @@ export class Figure {
     this.m = new THREE.Matrix4(); this.n = new THREE.Matrix4(); this.face = { smile: 1, open: 0, happy: 0, brow: 0, tilt: 0, sleep: 0 }; this.now = { ...this.face }; this.phase = (id.length * 1.7 + id.charCodeAt(0) * 0.37 + id.charCodeAt(1) * 0.11) % TAU; this.blink = 0; this.grip = { L: 0, R: 0 };
   }
   // 離多遠，就畫多細
-  lod(d) { const l = Math.min(4, fit(Math.max(0, d - 0.4))); if (l === this.l) return; this.l = this.mesh.userData.l = l; setLod(this.mesh.geometry, l); setLod(this.line.geometry, Math.max(1, l)); }
+  lod(d) { const l = Math.min(d < 20 ? 1 : 4, fit(Math.max(0, d - 0.4))); if (l === this.l) return; this.l = this.mesh.userData.l = l; setLod(this.mesh.geometry, l); setLod(this.line.geometry, Math.max(1, l)); }
   // ---- 設定目標姿勢（公尺，角色座標）----
   body(y, { z = 0, x = 0, pitch = 0, yaw = 0, roll = 0, lean = 0, twist = 0, side = 0 } = {}) {
     const h = this.goal.hip, c = this.goal.chest; h.p.set(x / this.s, y / this.s, z / this.s); h.q.setFromEuler(E(pitch, yaw, roll)); c.q.setFromEuler(E(lean, twist, side));

@@ -16,12 +16,19 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 .go:hover { background: #a64708; }
 :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
 
-#top { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; }
+#top { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 #top button { pointer-events: auto; background: var(--shell); color: var(--seam); box-shadow: var(--lift); }
 #top button:hover { background: #fffdf7; }
 #map svg { fill: var(--deep); }
+#map em { font-style: normal; font-size: 13px; color: #66707c; padding-left: 8px; border-left: 1px solid #d5cdbb; }
 #sky i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 #3f5a9a; }
-#sky[aria-pressed='true'] i { background: #f2a01c; box-shadow: none; }
+#sky[data-to='dusk'] i { background: linear-gradient(#ff9d6a 50%, #7a5aa0 50%); box-shadow: none; }
+#sky[data-to='day'] i { background: #f2a01c; box-shadow: none; }
+#tools { display: grid; gap: 7px; justify-items: end; align-content: start; }
+#tools button { width: 112px; }
+#sound .wave { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+#sound[aria-pressed='false'] .wave { display: none; }
+#sound[aria-pressed='false'] { color: #7a828c; }
 
 #bar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; padding: 7px; background: var(--shell); border-radius: 15px; box-shadow: var(--lift); }
 #modes { display: flex; background: #e6e0d1; border-radius: 9px; }
@@ -70,6 +77,30 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 #count { font-size: 14px; color: #66707c; }
 #cap { margin: 4px 0 12px; }
 
+#card { position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 344px; padding: 14px 16px 16px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
+#card { max-height: calc(100% - 96px); overflow: auto; }
+#card h2 { font-size: 19px; line-height: 1.35; }
+#card > p { margin: 4px 0 12px; }
+#picks { display: grid; gap: 6px; }
+#picks:empty { display: none; }
+#picks:is([data-grid='ship'], [data-grid='three']) { grid-template-columns: repeat(3, 1fr); }
+#picks:is([data-grid='ship'], [data-grid='three']) button { justify-content: center; text-align: center; padding-inline: 4px; }
+#picks[data-grid='ship'] button:is(:first-child, :last-child) { grid-column: 1 / -1; }
+#card p.nudge { color: var(--deep); font-weight: 700; }
+#picks button { justify-content: flex-start; background: #dceff6; color: #17506b; white-space: normal; text-align: left; padding-block: 8px; }
+#picks button:hover { background: #cbe6f0; }
+#leave { margin-top: 8px; width: 100%; }
+#naming label { font-size: 14px; color: #66707c; }
+#naming div { display: flex; gap: 6px; margin-top: 4px; }
+#treename { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; color: var(--seam); background: #fff; border: 2px solid var(--line); border-radius: 9px; }
+
+#intro { position: fixed; inset: auto 0 max(26px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 14px; padding: 0 20px; pointer-events: none; }
+#opening { font-size: clamp(22px, 3.1vw, 36px); font-weight: 700; line-height: 1.4; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px rgb(20 40 70 / 0.75), 0 2px 22px rgb(20 40 70 / 0.6); opacity: 0; transition: opacity 0.7s; }
+#opening.on { opacity: 1; }
+#skip { pointer-events: auto; box-shadow: var(--lift); }
+.opening :is(#top, #bar, #reach, #hint, #act) { visibility: hidden; }
+.opening #sound { visibility: visible; } /* 一開場就能開聲音，不會跳過 */
+
 #act { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px); transform: translateX(-50%); box-shadow: var(--lift); }
 #hint { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px); transform: translateX(-50%); padding: 7px 14px; border-radius: 9px; background: rgb(35 48 63 / 0.86); color: #fff; font-size: 15px; width: max-content; max-width: calc(100% - 28px); text-align: center; opacity: 0; transition: opacity 0.35s; pointer-events: none; }
 #hint.on { opacity: 1; }
@@ -79,6 +110,14 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 #ring { position: fixed; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 #ring.on { opacity: 1; }
 #ring span { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); padding: 2px 12px; border-radius: 99px; background: #12739c; color: #fff; font-size: 14px; font-weight: 700; }
+/* 載入中：一棵慢慢長大的樹苗 */
+#load { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; display: grid; justify-items: center; gap: 14px; font-size: 19px; font-weight: 700; color: #3d5a4a; }
+#load i { width: 5px; height: 46px; border-radius: 4px; background: #6b8f3c; transform-origin: 50% 100%; animation: grow 1.6s ease-in-out infinite alternate; position: relative; }
+#load i::before, #load i::after { content: ''; position: absolute; top: 2px; width: 24px; height: 13px; background: #86b548; border-radius: 0 100% 0 100%; }
+#load i::before { right: 4px; transform: scaleX(-1); }
+#load i::after { left: 4px; top: 12px; }
+@keyframes grow { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+.no3d #load { display: none; }
 #no3d { display: none; position: fixed; inset: 0; margin: auto; width: min(84%, 420px); height: fit-content; padding: 20px 22px; background: var(--shell); border-radius: 14px; }
 .no3d #no3d { display: block; }
 .no3d :is(#top, #bar, #reach, #hint) { display: none; }
@@ -91,8 +130,21 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
   #modes button { flex: 1; }
   #bar button { padding: 0 8px; }
   #places { left: 10px; width: calc(100% - 20px); }
-  #tour { left: 10px; width: calc(100% - 20px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); }
+  #tour, #card { left: 10px; width: calc(100% - 20px); bottom: max(10px, env(safe-area-inset-bottom)); max-height: calc(100% - 80px); overflow: auto; }
+  body.busy :is(#act, #bar) { display: none; }
+  #tools { display: flex; }
+  body.busy #hint { display: none; } /* 說明卡已經佔住下面 */
+  #tools #sound { width: 44px; padding: 0; }
+  #tools #sound span { position: absolute; opacity: 0; pointer-events: none; }
+  #tools #sky { width: auto; padding: 0 11px; }
+  #stick:not([hidden]) ~ #hint, #hint.high { bottom: 232px; }
   #stick { bottom: 92px; }
 }
-@media (min-width: 761px) and (max-height: 520px) { #tour { bottom: 84px; padding: 10px 14px 12px; } #cap { margin-bottom: 8px; } }
+/* 手機橫著拿：卡片靠左邊，把右邊留給畫面 */
+@media (max-height: 520px) {
+  #tour, #card { left: 10px; width: min(330px, 48%); bottom: 10px; max-height: calc(100% - 78px); overflow: auto; }
+  #tour { padding: 10px 14px 12px; }
+  #cap { margin-bottom: 8px; }
+  body.busy :is(#bar, #reach, #act, #hint) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { #view, #hint, #fade, #ring { transition: none; } }

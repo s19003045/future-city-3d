@@ -5,31 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2a68c0" />
     <title>未來城市 3D</title>
-    <meta name="description" content="未來的地球，山谷裡的一座環形城市。可以轉一圈看、走進去、飛上天，看進房子裡，和居民說話。" />
+    <meta name="description" content="五百年後，山谷裡一座像花一樣開合的城市。走進去、飛上天、搭鯨風船，坐下來和居民吃一頓飯。" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="未來城市 3D" />
-    <meta property="og:description" content="未來的地球，山谷裡的一座環形城市。可以轉一圈看、走進去、飛上天，看進房子裡，和居民說話。" />
+    <meta property="og:description" content="五百年後，山谷裡一座像花一樣開合的城市。走進去、飛上天、搭鯨風船，坐下來和居民吃一頓飯。" />
     <meta property="og:url" content="https://s19003045.github.io/future-city-3d/" />
     <meta property="og:image" content="https://s19003045.github.io/future-city-3d/cover.jpg" />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="900" />
-    <meta property="og:image:alt" content="山谷裡的環形城市：高塔、城環，和正在吊裝的最後一段環" />
+    <meta property="og:image:alt" content="山谷裡的環形城市：花瓣打開，鯨風船正要靠岸，兩隻甲蟲船吊著最後一段環" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <canvas id="view" tabindex="0" aria-label="未來的地球：山谷裡的環形城市。可以轉動、拉近、走進去或飛行，點居民可以說話"></canvas>
     <p id="no3d">這個瀏覽器目前開不了 3D 畫面。請換 Chrome、Edge 或 Safari，或到瀏覽器設定開啟「硬體加速」。</p>
+    <p id="load" role="status"><i aria-hidden="true"></i>山谷正在醒來</p>
     <div id="fade" aria-hidden="true"></div>
     <div id="ring" aria-hidden="true"><span>透視中</span></div>
 
     <header id="top">
-      <button id="map" type="button" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a6 6 0 0 0-6 6c0 4.4 6 10 6 10s6-5.6 6-10a6 6 0 0 0-6-6Zm0 8.4A2.4 2.4 0 1 1 10 5.6a2.4 2.4 0 0 1 0 4.8Z" /></svg><span id="here">種樹苗的岩台</span></button>
-      <button id="sky" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>看夜晚</span></button>
+      <button id="map" type="button" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a6 6 0 0 0-6 6c0 4.4 6 10 6 10s6-5.6 6-10a6 6 0 0 0-6-6Zm0 8.4A2.4 2.4 0 1 1 10 5.6a2.4 2.4 0 0 1 0 4.8Z" /></svg><span id="here">種樹苗的岩台</span><em>去哪裡</em></button>
+      <div id="tools"><button id="sky" type="button" data-to="dusk"><i aria-hidden="true"></i><span>看黃昏</span></button><button id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5v5h3.2L10.500 16V4L6.200 7.500H3Z" /><path class="wave" d="M12.600 7.200a4 4 0 0 1 0 5.600M14.800 5a7 7 0 0 1 0 10" /></svg><span>聲音開</span></button></div>
     </header>
 
-    <section id="places" hidden aria-label="去哪裡">
+    <section id="places" hidden aria-label="一起做、去哪裡">
+      <h2>一起做</h2>
+      <div id="deeds"></div>
       <h2>去哪裡</h2>
       <div id="spots"></div>
+      <h2>遠方的城市</h2>
+      <div id="fars"></div>
       <h2>跟著看</h2>
       <div id="trips"></div>
     </section>
@@ -53,12 +58,21 @@
       <div><button id="prev" type="button" class="soft">上一步</button><button id="next" type="button" class="go">下一步</button><button id="quit" type="button" class="soft">結束</button></div>
     </section>
 
+    <section id="card" hidden role="dialog" aria-live="polite" aria-label="一起做">
+      <h2></h2>
+      <p></p>
+      <form id="naming" hidden><label for="treename">樹的名字（最多 8 個字）</label><div><input id="treename" type="text" maxlength="8" autocomplete="off" /><button type="submit" class="go">種下去</button></div></form>
+      <div id="picks"></div>
+      <button id="leave" type="button" class="soft">先不要</button>
+    </section>
+
+    <section id="intro" hidden><p id="opening" role="status"></p><button id="skip" type="button" class="soft">跳過</button></section>
     <button id="act" type="button" class="go" hidden></button>
-    <p id="hint" role="status"></p>
     <div id="stick" hidden aria-hidden="true"><i></i></div>
     <div id="alt" hidden><button type="button" id="rise">往上</button><button type="button" id="sink">往下</button></div>
     <div id="reach"><button type="button" id="closer">拉近</button><button type="button" id="wider">拉遠</button></div>
 
+    <p id="hint" role="status"></p>
     <nav id="bar" aria-label="怎麼看">
       <div id="modes" role="radiogroup" aria-label="移動方式">
         <button type="button" role="radio" data-m="look" aria-checked="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5C5.5 4.5 2.5 8 1.5 10c1 2 4 5.5 8.5 5.5s7.5-3.5 8.5-5.5c-1-2-4-5.5-8.5-5.5Zm0 9A3.5 3.5 0 1 1 10 6.5a3.5 3.5 0 0 1 0 7Z" /></svg>環視</button>
