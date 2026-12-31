@@ -1,11 +1,12 @@
-// 聲音：全部在瀏覽器裡現場合成，沒有外部檔案。第一次點畫面以後才開始，可以關，會記住
+// 聲音：環境音和音效在瀏覽器裡現場合成，背景音樂是 public/music 裡的三首歌。第一次點畫面以後才開始，可以關，會記住
 // 前半是樂器和音效（makeKit），後半決定現在在哪裡、該聽到什麼（makeSound）
 import { clamp } from './kit.js';
 import { SPIRE, height, river } from './land.js';
 import { MID, TOP, GAP, DECK, BAY, toWorld } from './plan.js';
 
 function makeKit(ctx, o = {}) {
-  const hz = (m) => 440 * 2 ** ((m - 69) / 12), N = ctx.sampleRate; let sd = o.seed ?? 7; const R = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const u = sd / 2147483647; return b === undefined ? u * a : a + u * (b - a); };
+  let key = 0; const hz = (m) => 440 * 2 ** ((m + key - 69) / 12), N = ctx.sampleRate, slide = ctx.createConstantSource(); slide.offset.value = 0; slide.start(0); /* 一直響著的低音也跟著轉調 */ const drone = (s) => { slide.connect(s.detune); return s; }, tune = (k) => { if (k === key) return; key = k; slide.offset.setTargetAtTime(k * 100, ctx.currentTime, 0.15); };
+  let sd = o.seed ?? 7; const R = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const u = sd / 2147483647; return b === undefined ? u * a : a + u * (b - a); };
   const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, F = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.automationRate = b.Q.automationRate = 'k-rate'; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
   // 匯流排
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.18; const out = G(1, lim); lim.connect(ctx.destination);
@@ -48,17 +49,17 @@ function makeKit(ctx, o = {}) {
     leaves(g, to = bus.amb) { const v = G(g, to), f = F('bandpass', 3400, 0.5, v); noise(f, 1.1); lfo(0.09, g * 0.5, v.gain); lfo(0.23, g * 0.22, v.gain); return v; },
     river(g, to = bus.amb) { const v = G(g, to); for (const [f, q, r, l] of [[520, 0.9, 1, 0.31], [1250, 1.4, 0.83, 0.47], [2300, 1.1, 1.13, 0.73]]) { const h = G(0.6, v), b = F('bandpass', f, q, h); noise(b, r); lfo(l, 0.2, h.gain); lfo(l * 3.3, f * 0.12, b.frequency); } return v; },
     falls(g, to = bus.amb) { const v = G(g, to), a = F('lowpass', 1500, 0.3, v), h = F('highpass', 110, 0.4, a); noise(h, 0.9); lfo(0.4, g * 0.06, v.gain); return v; },
-    beam(g, to = bus.amb) { const v = G(g, to); for (const [m, k, d] of [[38, 1, 0], [38, 0.8, 5], [45, 0.5, -3], [50, 0.42, 3], [57, 0.16, 0], [62, 0.07, 4]]) { const s = ctx.createOscillator(); s.frequency.value = hz(m); s.detune.value = d; s.connect(G(k * 0.25, v)); s.start(0); } lfo(0.27, g * 0.18, v.gain); return v; },
-    room(g, to = bus.inn) { const v = G(g, to), f = F('lowpass', 260, 0.4, v); noise(f, 0.6); const s = ctx.createOscillator(); s.frequency.value = hz(50); s.connect(G(0.012, v)); s.start(0); return v; },
+    beam(g, to = bus.amb) { const v = G(g, to); for (const [m, k, d] of [[38, 1, 0], [38, 0.8, 5], [45, 0.5, -3], [50, 0.42, 3], [57, 0.16, 0], [62, 0.07, 4]]) { const s = drone(ctx.createOscillator()); s.frequency.value = hz(m); s.detune.value = d; s.connect(G(k * 0.25, v)); s.start(0); } lfo(0.27, g * 0.18, v.gain); return v; },
+    room(g, to = bus.inn) { const v = G(g, to), f = F('lowpass', 260, 0.4, v); noise(f, 0.6); const s = drone(ctx.createOscillator()); s.frequency.value = hz(50); s.connect(G(0.012, v)); s.start(0); return v; },
     cricket(g, to = bus.amb) { const v = G(g, to); for (const [f, r, p] of [[4350, 14.5, -0.6], [4720, 13.1, 0.55], [3980, 15.7, 0.1]]) { const s = ctx.createOscillator(), a = G(0, pan(p, v)), sl = G(0.5, a); s.frequency.value = f; s.connect(sl); const q = ctx.createOscillator(); q.type = 'sine'; q.frequency.value = r; q.connect(G(0.5)).connect(a.gain); a.gain.value = 0.5; lfo(0.21 + p * 0.07, 0.5, sl.gain); s.start(0); q.start(0); } return v; },
     // 花瓣互相摩擦：絨布的聲音，跟著開合的快慢出現
     velvet(g, to = bus.amb) { const v = G(g, to), f = F('bandpass', 760, 0.7, v), h = F('highpass', 260, 0.4, f); noise(h, 0.8); lfo(0.9, g * 0.35, v.gain); lfo(0.31, 260, f.frequency); return v; },
     // 屋裡的細水
     trickle(g, to = bus.inn) { const v = G(g, to); for (const [f, l, p] of [[1500, 1.9, -0.5], [2350, 2.7, 0.4], [3300, 3.7, 0]]) { const h = G(0.5, pan(p, v)), b = F('bandpass', f, 6, h); noise(b, 0.9); lfo(l, 0.4, h.gain); lfo(l * 0.37, f * 0.2, b.frequency); } return v; },
     // 大東西慢慢移動：外罩滑開、吊著的那一段環
-    gear(g, to = bus.amb) { const v = G(g, to), f = F('lowpass', 210, 0.8, v); noise(f, 0.5); for (const [m, k] of [[38, 0.16], [45, 0.12], [50, 0.1], [57, 0.06]]) { const s = ctx.createOscillator(); s.type = 'triangle'; s.frequency.value = hz(m); s.connect(G(k, v)); s.start(0); } lfo(3.1, g * 0.12, v.gain); return v; },
+    gear(g, to = bus.amb) { const v = G(g, to), f = F('lowpass', 210, 0.8, v); noise(f, 0.5); for (const [m, k] of [[38, 0.16], [45, 0.12], [50, 0.1], [57, 0.06]]) { const s = drone(ctx.createOscillator()); s.type = 'triangle'; s.frequency.value = hz(m); s.connect(G(k, v)); s.start(0); } lfo(3.1, g * 0.12, v.gain); return v; },
     // 露珠車貼著藤滑下去
-    glide(g, to = bus.amb) { const v = G(g, to), f = F('bandpass', 620, 1.1, v); noise(f, 0.9); lfo(0.4, 220, f.frequency); const s = ctx.createOscillator(); s.frequency.value = hz(62); lfo(0.4, 6, s.frequency); s.connect(G(0.05, v)); s.start(0); return v; },
+    glide(g, to = bus.amb) { const v = G(g, to), f = F('bandpass', 620, 1.1, v); noise(f, 0.9); lfo(0.4, 220, f.frequency); const s = drone(ctx.createOscillator()); s.frequency.value = hz(62); lfo(0.4, 6, s.frequency); s.connect(G(0.05, v)); s.start(0); return v; },
     rain(g, to = bus.amb) { const v = G(g, to), a = F('highpass', 900, 0.4, v), b = F('lowpass', 7500, 0.4, a); noise(b, 1.25); lfo(0.17, g * 0.12, v.gain); return v; },
   };
   // ---- 一次一聲的 ----
@@ -79,20 +80,39 @@ function makeKit(ctx, o = {}) {
     clink(t, g, to = bus.amb) { const f = R(1700, 2900); tone('sine', f, t, 0.001, g, 0.22, to); tone('sine', f * 2.71, t, 0.001, g * 0.4, 0.09, to); },
     pat(t, g, to = bus.amb) { const e = env(t, 0.004, g, 0.1); noise(F('lowpass', 520, 0.7, e), 0.8, t, 0.2); e.connect(to); tone('sine', 110, t, 0.003, g * 0.5, 0.09, to).frequency.exponentialRampToValueAtTime(62, t + 0.09); },
   };
-  return { ctx, bus, out, bed, one, I, song, wet, G, F, R, hz, pan, lim };
+  return { ctx, tune, bus, out, bed, one, I, song, wet, G, F, R, hz, pan, lim };
 }
 
 const HOIST = toWorld(Math.sin(GAP.a) * TOP.R, TOP.y, Math.cos(GAP.a) * TOP.R), FALLS = [[-58, -20, -418, 90], ...[1.5, 13.42, 6.5, 10.5].map((i) => [...toWorld(Math.sin(i * BAY) * 66, 12, Math.cos(i * BAY) * 66), 24])], PAIR = { ice: [81, 85], sand: [74, 78], tide: [69, 73], home: [62, 74] };
 const KEY = 'future-city-sound';
-export function makeSound({ camera, rig, night, joined, inside, spot, voyage, sisters, raining, button, spire, car }) {
-  let on = true, kit = null, ctl = null, sg = null, mix = null, nth = 0, last = null, docked = [], nextSong = 0, songEnd = 0, quiet = 0, wasNight = 0, wasEve = false, wasJoined = false, foot = 0, frame = 0, known = [], duck = false, born = -1e9; const wait = {}, stat = { cues: {}, songs: 0, lv: {} }, p = camera.position; try { on = localStorage.getItem(KEY) !== '0'; } catch { on = true; }
+
+// 背景音樂：白天、黃昏、夜晚各一首錄好的歌（用 Suno 做的），放完停一下再放。開了聲音才載入，邊放邊載
+// 檔案拿不到就回報 bad，改由程式即時彈奏（makeKit 的 song）
+const BLANK = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=', LIFT = { day: 127.5 }; // 白天那首在這一秒升半音
+function makeTape(kit, ended) {
+  const el = new Audio(), bad = new Set(), T = { el, bad, id: null, v: 0, to: 0, sec: 1, on: false }; el.preload = 'auto'; let g = null, last = 0;
+  // 直接點開檔案（file:）時，瀏覽器不准把音檔接進混音器，只能調它自己的音量
+  if (location.protocol !== 'file:') { g = kit.G(0, kit.out); kit.ctx.createMediaElementSource(el).connect(g); }
+  const over = (sec) => { if (!T.on) return; T.on = false; T.v = 0; ended(sec); }, go = () => el.play().catch((e) => { if (e.name === 'NotAllowedError') over(1); else if (e.name !== 'AbortError') fail(); }), fail = () => { if (!T.on) return; bad.add(T.id); over(0.5); };
+  el.onended = () => over(kit.R(12, 20)); el.onerror = fail;
+  T.bless = () => { if (T.on) return; el.src = BLANK; el.play().catch(() => {}); }; // 手機要在手指碰到畫面的當下先播過一次，之後才准自己換歌
+  T.play = (id) => { T.id = id; T.on = true; T.v = 0; T.to = 1; T.sec = 1.5; el.src = `music/${id}.mp3`; go(); };
+  T.node = g; T.mute = () => { if (!g) el.volume = 0; };
+  T.fade = (sec) => { T.to = 0; T.sec = sec; };
+  T.hold = (v) => { if (!T.on) return; if (v) el.pause(); else go(); };
+  T.update = (t, level) => { const dt = Math.min(0.5, Math.max(0, t - last)); last = t; if (!T.on) { kit.tune(0); return; } T.v = T.to > T.v ? Math.min(1, T.v + dt / T.sec) : Math.max(T.to, T.v - dt / T.sec); const v = T.v * T.v * level; if (g) g.gain.setTargetAtTime(v, t, 0.06); else el.volume = clamp(v); kit.tune(el.currentTime >= (LIFT[T.id] ?? 1e9) ? 1 : 0); if (!T.to && !T.v) { el.pause(); T.on = false; } };
+  return T;
+}
+
+export function makeSound({ camera, rig, hour, night, joined, inside, spot, voyage, sisters, raining, button, spire, car }) {
+  let on = true, kit = null, ctl = null, tape = null, part = null, sg = null, mix = null, nth = 0, last = null, docked = [], nextSong = 0, songEnd = 0, quiet = 0, wasNight = 0, wasEve = false, wasJoined = false, foot = 0, frame = 0, known = [], duck = false, born = -1e9; const wait = {}, stat = { cues: {}, songs: 0, lv: {} }, p = camera.position; try { on = localStorage.getItem(KEY) !== '0'; } catch { on = true; }
   const paint = () => { button.setAttribute('aria-pressed', on && !!kit); button.querySelector('span').textContent = !on ? '聲音關' : kit ? '聲音開' : '開聲音'; }; paint();
   const now = () => kit.ctx.currentTime, count = (n) => (stat.cues[n] = (stat.cues[n] ?? 0) + 1);
-  const start = () => { if (!on || kit) return; const AC = window.AudioContext ?? window.webkitAudioContext; if (!AC) return; const ctx = new AC({ latencyHint: 'playback' }); kit = makeKit(ctx, { seed: 1 + Math.floor(Math.random() * 9999), tail: matchMedia('(pointer: coarse)').matches ? 1.1 : 2.2 }); const { bus, bed, G, out } = kit; out.gain.setValueAtTime(0, 0); out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5); bus.music.gain.value = 0.5; ctl = {}; for (const [n, g, inn] of [['wind', 0.07], ['leaves', 0.062], ['river', 0.1], ['falls', 0.066], ['beam', 0.09], ['cricket', 0.023], ['rain', 0.05], ['room', 0.07, 1], ['velvet', 0.24], ['trickle', 0.085, 1], ['gear', 0.13], ['glide', 0.1]]) { const to = inn ? bus.inn : bus.amb, w = /falls|river|beam|gear/.test(n) ? kit.pan(0, to) : null; ctl[n] = G(0, w ?? to); ctl[n].side = w; bed[n](g, ctl[n]); } nextSong = ctx.currentTime + 6; wasNight = night() > 0.5 ? 1 : 0; wasJoined = joined(); ctx.resume?.(); born = performance.now(); paint(); };
+  const start = () => { if (!on || kit) return; const AC = window.AudioContext ?? window.webkitAudioContext; if (!AC) return; const ctx = new AC({ latencyHint: 'playback' }); kit = makeKit(ctx, { seed: 1 + Math.floor(Math.random() * 9999), tail: matchMedia('(pointer: coarse)').matches ? 1.1 : 2.2 }); const { bus, bed, G, out } = kit; out.gain.setValueAtTime(0, 0); out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5); bus.music.gain.value = 0.5; ctl = {}; for (const [n, g, inn] of [['wind', 0.07], ['leaves', 0.062], ['river', 0.1], ['falls', 0.066], ['beam', 0.09], ['cricket', 0.023], ['rain', 0.05], ['room', 0.07, 1], ['velvet', 0.24], ['trickle', 0.085, 1], ['gear', 0.13], ['glide', 0.1]]) { const to = inn ? bus.inn : bus.amb, w = /falls|river|beam|gear/.test(n) ? kit.pan(0, to) : null; ctl[n] = G(0, w ?? to); ctl[n].side = w; bed[n](g, ctl[n]); } nextSong = ctx.currentTime + 6; tape = makeTape(kit, (sec) => { songEnd = now(); nextSong = Math.max(songEnd + sec, quiet); }); tape.bless(); part = hour(); wasNight = night() > 0.5 ? 1 : 0; wasJoined = joined(); ctx.resume?.(); born = performance.now(); paint(); };
   const wake = () => { start(); if (kit && on && kit.ctx.state !== 'running') kit.ctx.resume(); }; for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, wake);
-  document.addEventListener('visibilitychange', () => { if (!kit) return; if (document.hidden) kit.ctx.suspend(); else if (on) kit.ctx.resume(); });
-  const set = (v) => { if (!v && performance.now() - born < 700) return; /* 第一下就按到開關：剛打開，不要又關掉 */ on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 不能記就算了 */ } paint(); if (!v && kit) { const t = now(), g = kit.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.12); setTimeout(() => !on && kit.ctx.suspend(), 600); } else if (v) { if (!kit) start(); else { kit.ctx.resume(); const t = now(); kit.out.gain.cancelScheduledValues(t); kit.out.gain.setTargetAtTime(1, t, 0.4); } } }; button.onclick = () => set(!on);
-  const live = () => kit && on && kit.ctx.state === 'running';
+  document.addEventListener('visibilitychange', () => { if (!kit) return; tape.hold(document.hidden || !on); if (document.hidden) kit.ctx.suspend(); else if (on) kit.ctx.resume(); });
+  const set = (v) => { if (!v && performance.now() - born < 700) return; /* 第一下就按到開關：剛打開，不要又關掉 */ on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 不能記就算了 */ } paint(); if (!v && kit) { const t = now(), g = kit.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.12); tape.mute(); setTimeout(() => { if (on) return; kit.ctx.suspend(); tape.hold(true); }, 600); } else if (v) { if (!kit) start(); else { tape.hold(false); kit.ctx.resume(); const t = now(); kit.out.gain.cancelScheduledValues(t); kit.out.gain.setTargetAtTime(1, t, 0.4); } } }; button.onclick = () => set(!on);
+  const live = () => kit && on && kit.ctx.state === 'running', still = (t, sec) => { if (sg) { sg.gain.setTargetAtTime(0, t, sec / 2.5); sg = null; } if (tape.on) tape.fade(sec); songEnd = t + sec; }; // 音樂收掉
   const pan3 = (x, z) => { const a = x - p.x, b = z - p.z, m = Math.hypot(a, b) || 1; return clamp((a * -rig.dir.z + b * rig.dir.x) / m, -1, 1) * 0.8; };
   const motif = (o) => { let h = 7; for (const c of o.name) h = (h * 31 + c.codePointAt(0)) >>> 0; const S = [62, 64, 66, 69, 71, 74, 76]; return { n: [S[h % 7], S[(h >> 5) % 7], S[(h >> 9) % 7]], v: /girl|boy/.test(o.look ?? '') ? 'glass' : /elder|granny|river/.test(o.look ?? '') ? 'reed' : 'wood' }; };
   const sing = (m, t, g, to) => m.n.forEach((n, i) => { const u = t + i * 0.19; if (m.v === 'reed') kit.I.reed(n, u, 0.3, g * 0.5, to); else kit.I[m.v](m.v === 'glass' ? n + 12 : n, u, g * (m.v === 'glass' ? 0.4 : 1), to); });
@@ -100,7 +120,7 @@ export function makeSound({ camera, rig, night, joined, inside, spot, voyage, si
     tick: (t) => kit.one.tick(t, 0.1), map: (t, v) => kit.one.pair(t, 0.12, v), mode: (t, m) => kit.I.wood({ look: 74, walk: 66, fly: 81 }[m] ?? 74, t, 0.14, kit.bus.sfx), no: (t) => { kit.I.wood(62, t, 0.12, kit.bus.sfx); kit.I.wood(62, t + 0.12, 0.1, kit.bus.sfx); }, lens: (t) => kit.one.lens(t, 0.05), whoosh: (t, d) => kit.one.whoosh(t, d ?? 1.7, 0.1), step: (t, k) => kit.one.step(t, 0.26, k),
     say: (t, o) => { const m = motif(o); sing(m, t, 0.13, kit.bus.sfx); if (!known.some((k) => k.name === o.name)) known = [...known.slice(-11), { name: o.name, ...m }]; },
     // 開場四句，一句一個主題音
-    seed: (t, i) => { const [n, d] = [[69, 1.5], [71, 1.5], [74, 2], [78, 2.4]][i] ?? [76, 3]; const m = kit.G(1, kit.bus.sfx); kit.wet(0.5, m); kit.I.reed(n, t, d, 0.045, m); kit.I.wood(n - 12, t, 0.063, m); kit.I.glass(n + 12, t + 0.1, 0.013, m); if (i === 3) { kit.I.reed(76, t + 2.5, 3, 0.038, m); kit.I.chord([50, 57, 62, 66], t + 2.3, 3, 0.02, m); } },
+    seed: (t, i) => { if (!tape.on && !sg) nextSong = Math.max(nextSong, t + 5); /* 開場的四個音先說完，再放音樂 */ const [n, d] = [[69, 1.5], [71, 1.5], [74, 2], [78, 2.4]][i] ?? [76, 3]; const m = kit.G(1, kit.bus.sfx); kit.wet(0.5, m); kit.I.reed(n, t, d, 0.045, m); kit.I.wood(n - 12, t, 0.063, m); kit.I.glass(n + 12, t + 0.1, 0.013, m); if (i === 3) { kit.I.reed(76, t + 2.5, 3, 0.038, m); kit.I.chord([50, 57, 62, 66], t + 2.3, 3, 0.02, m); } },
     lift: (t, v) => { [62, 66, 69, 74, 78].forEach((n, i) => kit.I.wood(v < 0 ? 140 - n : n, t + i * 0.13, 0.07, kit.bus.sfx)); kit.one.whoosh(t, 1.3, 0.05); },
     slip: (t) => { kit.one.drop(t, 0.12, kit.bus.sfx, 74); kit.one.whoosh(t + 0.2, 2.6, 0.08); [81, 78, 74, 69, 66, 62].forEach((n, i) => kit.I.glass(n, t + 0.3 + i * 0.16, 0.03, kit.bus.sfx)); },
     // 船靠上碼頭：軟軟地碰一下，再叫一聲
@@ -111,7 +131,7 @@ export function makeSound({ camera, rig, night, joined, inside, spot, voyage, si
     // 最後一段環接上：喀、喀、密封圈洩氣，主題第一次落到家
     joined: (t) => { kit.one.latch(t, 0.22); const m = kit.G(1, kit.bus.music); kit.wet(0.4, m); [[69, 0, 0.9], [71, 0.9, 0.9], [74, 1.8, 1.8], [78, 3.6, 1.3], [76, 4.9, 1.2], [74, 6.1, 4]].forEach(([n, b, d]) => { kit.I.reed(n, t + 0.9 + b, d * 0.92, 0.09, m); kit.I.wood(n - 12, t + 0.9 + b, 0.12, m); }); kit.I.chord([50, 57, 62, 66, 69], t + 7, 5, 0.06, m); [74, 78, 81, 86].forEach((n, i) => kit.I.glass(n + 12, t + 7.3 + i * 0.16, 0.03, m)); },
     // 黃昏的笛聲：吹三個音就停下來，把安靜留給花瓣；花合好了再吹完。環還沒接好，最後一個音就懸著
-    vesper: (t, whole) => { if (sg) { sg.gain.setTargetAtTime(0, t, 0.8); sg = null; } nextSong = quiet = t + 26; songEnd = t + 20; const m = kit.G(1, kit.bus.music); kit.wet(0.5, m); [[69, 0, 1.2], [71, 1.2, 1], [74, 2.2, 1.9], [69, 12.2, 1.2], [74, 13.4, 1.4], [76, 14.8, whole ? 1.8 : 5.4], ...(whole ? [[74, 16.6, 5]] : [])].forEach(([n, b, d]) => kit.I.reed(n, t + 0.3 + b, d * 0.96, 0.085, m)); kit.I.chord([50, 57, 62, 66], t + 0.2, 3.6, 0.03, m); kit.I.chord(whole ? [50, 57, 62, 66, 69] : [45, 52, 57, 61, 64], t + 12.2, 9, 0.03, m); },
+    hold: (t, sec) => { still(t, 2); nextSong = quiet = t + sec; }, vesper: (t, whole) => { still(t, 1.5); nextSong = quiet = t + 26; songEnd = t + 20; const m = kit.G(1, kit.bus.music); kit.wet(0.5, m); [[69, 0, 1.2], [71, 1.2, 1], [74, 2.2, 1.9], [69, 12.2, 1.2], [74, 13.4, 1.4], [76, 14.8, whole ? 1.8 : 5.4], ...(whole ? [[74, 16.6, 5]] : [])].forEach(([n, b, d]) => kit.I.reed(n, t + 0.3 + b, d * 0.96, 0.085, m)); kit.I.chord([50, 57, 62, 66], t + 0.2, 3.6, 0.03, m); kit.I.chord(whole ? [50, 57, 62, 66, 69] : [45, 52, 57, 61, 64], t + 12.2, 9, 0.03, m); },
     fold: (t) => { for (let i = 0; i < 7; i++) kit.one.whoosh(t + i * 1.9, 3.4, 0.07); [50, 57, 62].forEach((n, i) => kit.I.wood(n, t + 12.6 + i * 0.05, 0.08, kit.bus.sfx)); },
     dusk: (t) => kit.one.flock(t, 0.05), night: (t) => [62, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 93].forEach((n, i) => kit.I.glass(n, t + i * 0.28, 0.026, kit.bus.sfx)), dawn: (t) => { [69, 74, 78, 81].forEach((n, i) => kit.I.wood(n, t + i * 0.3, 0.09, kit.bus.sfx)); for (let i = 0; i < 5; i++) kit.one.bird(t + 1 + i * 0.7, 0.05); },
   };
@@ -120,7 +140,7 @@ export function makeSound({ camera, rig, night, joined, inside, spot, voyage, si
   sisters.onlight = (s, i) => { count('light'); if (live()) call(now(), s?.id ?? 'home', s ? 0.022 : 0.034); void i; };
   const every = (k, a, b, f) => { const t = now(); if (wait[k] === undefined) wait[k] = t + kit.R(a, b) * 0.6; if (t < wait[k]) return; wait[k] = t + kit.R(a, b); f(t); };
   const at = new Float32Array(3);
-  return { stat, cue, set, get on() { return on; }, get kit() { return kit; }, duck(v) { duck = v; },
+  return { stat, cue, set, get on() { return on; }, get kit() { return kit; }, get tape() { return tape; }, duck(v) { duck = v; },
     update() {
       const steps = Math.floor(rig.bob / (2 * Math.PI)); if (steps !== foot) { foot = steps; if (rig.mode === 'walk' && rig.speed > 0.5) { const f = rig.feet, y = f.y - SPIRE.y; cue('step', Math.abs(f.y - height(f.x, f.z)) < 0.12 ? 'grass' : Math.abs(y - TOP.y - TOP.h) < 1 || Math.abs(y - DECK[2].y) < 1 || f.y > -6 && y < 56 ? 'wood' : Math.abs(y - MID.y - MID.h) < 1.2 || y < 4 ? 'stone' : 'deck'); } }
       if (frame++ % 8 || !live()) return; const t = now(), n = night(), look = rig.mode === 'look', far = look ? Math.max(1, rig.span / 20) : 1, inn = inside(), ground = p.y - height(p.x, p.z), low = clamp(1 - ground / 46) * (look ? clamp(1.25 - rig.span / 160, 0.25, 1) : 1), d3 = (x, y, z, ref) => { const d = Math.hypot(p.x - x, p.y - y, p.z - z) / far; return 1 / (1 + (d / ref) ** 2); };
@@ -140,10 +160,13 @@ export function makeSound({ camera, rig, night, joined, inside, spot, voyage, si
       // 認識的人，會在音樂的空檔裡用他的三個音跟你打招呼
       if (known.length && t > songEnd - 1) every('hello', 9, 18, (t) => sing(known[Math.floor(kit.R(known.length))], t, 0.05, kit.bus.music));
       const E = eve > 0.6; if (E !== wasEve) { wasEve = E; if (E && !wasNight) cue('dusk'); }
-      const N = n > 0.5 ? 1 : 0; if (N !== wasNight) { wasNight = N; if (sg) { sg.gain.setTargetAtTime(0, t, 1.2); sg = null; } nextSong = Math.max(t + 9, quiet); songEnd = t; if (!N || t > quiet) cue(N ? 'night' : 'dawn'); /* 大家一起聽花合起來的時候，星星晚一點才響 */ } if (joined() && !wasJoined) { cue('joined'); if (sg) { sg.gain.setTargetAtTime(0, t, 0.8); sg = null; } nextSong = t + 24; songEnd = t + 14; } wasJoined = joined();
+      const N = n > 0.5 ? 1 : 0; if (N !== wasNight) { wasNight = N; if (!N || t > quiet) cue(N ? 'night' : 'dawn'); /* 大家一起聽花合起來的時候，星星晚一點才響 */ } if (joined() && !wasJoined) { cue('joined'); still(t, 1.5); nextSong = t + 24; songEnd = t + 14; } wasJoined = joined();
       // 樂器的份量跟著地方走，一首曲子裡走到哪裡就變到哪裡
       const s = spot(), base = { pad: 1, bass: 1, wood: N ? 0.35 : 1, glass: N ? 1 : 0.4, reed: 1 }, layer = { ...base, ...(rig.aboard ? { pad: 1.2, reed: 1.2, wood: 0.7 } : /長桌|餐廳|居住/.test(s) ? { wood: 1.15, reed: 0.7 } : /雨水|濕地|水處理/.test(s) ? { glass: 1, pad: 0.7 } : /核心|主塔/.test(s) ? { bass: 1.3, wood: 0.4, reed: 0.5 } : /岩台|觀測|山谷/.test(s) ? { pad: 0.7, glass: 0.3 } : {}) };
+      // 換時段：這一首收掉，隔一口氣換下一首
+      if (part !== hour()) { part = hour(); still(t, 2.4); nextSong = Math.max(t + 3, quiet); }
+      tape.update(t, duck ? 0.26 : 0.4); stat.tape = tape.on ? tape.id : null;
       if (mix) for (const k in mix) mix[k].gain.setTargetAtTime(layer[k], t, 1.6);
-      if (t > nextSong) { sg = kit.G(1, kit.bus.music); const { d, V } = kit.song(t + 0.1, { night: N, layer, to: sg, home: joined(), nth: nth++ }); mix = V; stat.songs++; songEnd = t + d; nextSong = t + d + kit.R(26, 48); }
+      if (t > nextSong && !tape.on) { nextSong = Infinity; songEnd = Infinity; if (!tape.bad.has(part)) { stat.songs++; tape.play(part); return; } sg = kit.G(1, kit.bus.music); const { d, V } = kit.song(t + 0.1, { night: N, layer, to: sg, home: joined(), nth: nth++ }); mix = V; stat.songs++; songEnd = t + d; nextSong = t + d + kit.R(26, 48); }
     } };
 }

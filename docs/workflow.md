@@ -104,8 +104,8 @@ AI 角色聽不到聲音，也不是真人。聲音好不好聽、真手機順�
 | `npm run shoot -- p-city n-roof w5` | 拍照到 `.shots/`。名稱列在 `scripts/views.json`：`p-` 是「去哪裡」的地方，`t-table`、`t-seat` 是中央長桌，`x-` 是遠方的城市，`v-` 是鯨風船和播種鳥，`o-` 是整座城市的白天、黃昏、夜晚，`i0`–`i6` 是開場，`w` 是走路的起點，`t-` 是導覽的每一步，`n-` 是夜晚，`m-` 是手機 |
 | `npm run shoot -- --list w1` | 同時列出這個畫面最吃三角形的是哪些東西 |
 | `npm run try` | 真的用滑鼠和鍵盤操作一遍，有錯就不過 |
-| `node scripts/try.mjs walk` | 只測一部分：`look` 環視、`walk` 走路和電梯、`fly` 飛行、`talk` 居民、`tour` 導覽、`page` 四種螢幕大小的版面、`deed` 開場和一起做的事、`sail` 搭船和露珠車、`warm` 居民記得你和黃昏提燈、`sound` 聲音 |
-| `npm run check` | 先建置，再把上面十組分開、幾組同時跑，約 30 秒。`node scripts/check.mjs deed sound` 只跑其中幾組 |
+| `node scripts/try.mjs walk` | 只測一部分：`look` 環視、`walk` 走路和電梯、`fly` 飛行、`talk` 居民、`tour` 導覽、`page` 四種螢幕大小的版面、`deed` 開場和一起做的事、`sail` 搭船和露珠車、`warm` 居民記得你和黃昏提燈、`sound` 聲音、`music` 三首背景音樂 |
+| `npm run check` | 先建置，再把上面十一組分開、幾組同時跑，約 40 秒。`node scripts/check.mjs deed sound` 只跑其中幾組 |
 
 程式開的 Chrome 加上 `--use-angle=vulkan` 就用得到這台的內建顯示卡（Intel UHD 770）。GitHub 上的機器沒有顯示卡，設 `CI=1` 會改用軟體繪圖：
 **那時拍照和操作可以信，速度不能信。** 量速度一次只跑一個，前後兩版要在同一段時間量：電腦忙的時候，同一版可以差到兩倍。
@@ -140,7 +140,8 @@ AI 角色聽不到聲音，也不是真人。聲音好不好聽、真手機順�
 | `src/wild.js` | 鹿群和白鷺 |
 | `src/grown.js` `src/nest.js` `src/afar.js` | 長出來的塔樓外形、家裡、三座遠方城市的細節 |
 | `src/port.js` | 鯨風船停靠的碼頭 |
-| `src/sound.js` | 音樂、環境音、音效，全部即時合成 |
+| `src/sound.js` | 環境音、音效即時合成；播放 `public/music` 的三首歌，拿不到檔案時改由程式彈奏 |
+| `public/music/` | 白天、黃昏、夜晚的背景音樂，用 Suno 產生。換歌就用同樣檔名蓋掉；都要是 D 大調，中途升半音的秒數寫在 `sound.js` 的 `LIFT` |
 | `src/xray.js` | 透視圈，以及哪幾間房間現在要畫 |
 | `src/skin.js` | 牆、窗、水、玻璃的材質；重複零件依遠近換成簡單版 |
 | `src/ring.js` `core.js` `tower.js` `rooms.js` `rain.js` | 城環、主塔核心、兩種塔樓、室內、雨水站屋頂 |

@@ -80,7 +80,7 @@ export function makeDeeds({ $, show, rig, sisters, voyage, vine, gather, folk, h
   const F = (phi, r, y) => [Math.sin(phi) * r, y, Math.cos(phi) * r], HIGH = TOP.y + TOP.h;
   const S = DUSKSPOT;
   const stroll = () => { shut(); swift(() => rig.setMode('walk', { at: toWorld(...F(S, TOP.R + 4.1, HIGH)), yaw: S + YAW - 0.25 }), true); };
-  const dusk = () => { shut(); setXray(false); swift(() => { if (rig.mode !== 'look') rig.setMode('look'); rig.leave(); setHour('dusk', true); town.t = 5; const D = DOORS[1]; rig.fly({ city: 1, at: F(D + 0.08, TOP.R - 0.2, HIGH + 1.9), r: 13, az: D + 1.2, el: 0.12, tall: 1.25 }, true); diary.did('dusk', '和大家一起看了花合起來');
+  const dusk = () => { shut(); setXray(false); swift(() => { if (rig.mode !== 'look') rig.setMode('look'); rig.leave(); snd('hold', 8); setHour('dusk', true); town.t = 5; const D = DOORS[1]; rig.fly({ city: 1, at: F(D + 0.08, TOP.R - 0.2, HIGH + 1.9), r: 13, az: D + 1.2, el: 0.12, tall: 1.25 }, true); diary.did('dusk', '和大家一起看了花合起來');
     reel([[0.6, '天快黑了。大家提著燈，慢慢走上來。'], [5.5, '長桌那邊，米可拿起笛子。', () => snd('vesper', state.joined)], [9.5, '', () => { setHour('night', false, 15); rig.fly({ city: 1, at: F(S, TOP.R - 4, HIGH + 4.6), r: 19, az: S, el: -0.1, tall: 1.15 }, calm, 5); snd('fold'); }], [12, '聽。花瓣合起來的聲音，像有人輕輕闔上一本書。'], [17.5, '大家把燈舉高，讓遠方的人看見。', () => { town.up = 1; snd('night'); }], [22, state.joined ? '環接好了。這一次，他把最後一個音吹完了。' : '最後一個音還沒落下來。他說，等環接好那天。', () => rig.fly({ ...CITY, el: 0.12 }, calm, 6)], [28, '晚安。明天早上六點，它會再打開。']], 32, () => { town.up = 0; diary.data.lamp = 1; open('花合起來了', '小河把手上的燈遞給你。「這盞給你，晚上走路比較亮。」', [['提著燈，在環上走走', stroll], ['今天認識了誰', pages]], '再看一下'); }); }, true); };
 
   // ---- 今天認識了誰 ----
