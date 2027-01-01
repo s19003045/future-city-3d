@@ -41,16 +41,20 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 #xray[aria-pressed='true'] { background: #12739c; color: #fff; }
 
 #reach { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; gap: 6px; }
-#reach button, #alt button { background: var(--shell); color: var(--seam); box-shadow: var(--lift); }
-#reach button:hover, #alt button:hover { background: #fffdf7; }
+#reach button, #alt button, #chin { background: var(--shell); color: var(--seam); box-shadow: var(--lift); }
+#reach button:hover, #alt button:hover, #chin:hover { background: #fffdf7; }
+#chin { position: fixed; right: 16px; bottom: 100px; }
+#chin[aria-pressed='true'] { background: var(--seam); color: var(--shell); }
+#tabs { display: none; }
 #alt { position: fixed; right: 16px; bottom: 100px; display: grid; gap: 8px; }
 #stick { position: fixed; left: 18px; bottom: 96px; width: 124px; height: 124px; border-radius: 50%; background: rgb(247 243 234 / 0.42); border: 3px solid rgb(247 243 234 / 0.85); touch-action: none; display: grid; place-items: center; }
 #stick i { width: 52px; height: 52px; border-radius: 50%; background: var(--shell); border: 7px solid var(--deep); pointer-events: none; }
 
+body.busy #hint.tip { opacity: 0; }
+#places .group:last-child > div { margin-bottom: 0; }
 #places { position: fixed; z-index: 2; top: calc(max(14px, env(safe-area-inset-top)) + 54px); left: 16px; width: min(396px, calc(100% - 32px)); max-height: calc(100% - 170px); overflow: auto; padding: 14px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
 #places h2 { font-size: 16px; }
 #places h2 + div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 14px; }
-#trips { margin-bottom: 0 !important; }
 #places button { justify-content: flex-start; background: #ebe5d7; color: var(--seam); padding: 0 12px; }
 #places button:hover { background: #dfd8c6; }
 #trips button { background: #dceff6; color: #17506b; }
@@ -63,6 +67,11 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 #who span { font-size: 14px; color: #66707c; }
 #line { margin: 4px 0 10px; }
 #say div, #tour div { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 1; }
+
+#chat { position: fixed; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(264px, calc(100% - 24px)); padding: 8px 13px; background: var(--shell); border-radius: 13px; box-shadow: var(--lift); font-weight: 700; pointer-events: none; animation: pop 0.22s ease-out; }
+#chat::after { content: ''; position: absolute; left: var(--tip, 50%); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+.opening #chat { visibility: hidden; }
+@keyframes pop { from { opacity: 0; } }
 
 #lift { position: fixed; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow: auto; padding: 16px; background: var(--shell); border-radius: 14px; box-shadow: var(--lift); }
 #lift h2 { font-size: 18px; }
@@ -146,5 +155,19 @@ button svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
   #tour { padding: 10px 14px 12px; }
   #cap { margin-bottom: 8px; }
   body.busy :is(#bar, #reach, #act, #hint) { display: none; }
+  /* 選單分成四頁，一頁剛好看完，不用一直往下滑 */
+  #places { left: 10px; top: 62px; width: min(640px, calc(100% - 20px)); max-height: calc(100% - 72px); padding: 10px; }
+  #places h2, #places .group:not(.on) { display: none; }
+  #places .group > div { grid-template-columns: repeat(3, 1fr); margin: 0; }
+  #places #spots { grid-template-columns: repeat(4, 1fr); }
+  #places #spots button { padding: 0 8px; }
+  #places #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 8px; background: #e6e0d1; border-radius: 9px; }
+  #tabs button { justify-content: center; background: none; }
+  #places #tabs [aria-selected='true'] { background: var(--seam); color: var(--shell); }
+  #picks:has(button:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  #picks:has(button:nth-child(3):last-child) button { justify-content: center; text-align: center; padding-inline: 4px; }
+  #places:not([hidden]) ~ :is(#bar, #reach, #act, #hint, #chin, #stick, #alt) { display: none; }
+  #stick { bottom: 20px; }
+  #chin, #alt { bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { #view, #hint, #fade, #ring { transition: none; } }

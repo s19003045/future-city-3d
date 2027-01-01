@@ -38,10 +38,10 @@ export function makeVine(scene) {
   // ---- 露珠車：下半是乳白的殼，上半是透明的水滴，裡面坐兩個人 ----
   const c = B(); dropCar(c);
   const K = 12, M = parts(c).map(({ geo, mat }) => { const m = new THREE.InstancedMesh(geo, mat, K); m.frustumCulled = false; m.raycast = () => {}; m.userData.skip = true; if (mat === MAT.dome) m.renderOrder = 5; scene.add(m); return m; }), mm = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p = V(), t = V(), s = V(), pos = Array.from({ length: K }, () => V());
-  const yaw = Array(K).fill(0), fj = (RISE.join - 0.012) / (end - 0.012), T = 34, api = { pos, yaw, shift: 0, far: 0,
-    board(now) { api.shift = T * (1 - 1 / 6 + 0.02) - (now % T); return 2; }, // 二號車正要從窗邊出發
+  const yaw = Array(K).fill(0), fj = (RISE.join - 0.012) / (end - 0.012), T = 34, api = { pos, yaw, shift: 0, f: Array(K).fill(0), // f：每台車走到哪裡，0 是城裡、1 是山裡
+    board(now) { api.shift = T * (1 - 1 / 6 + 0.02) - (now % T); return 2; }, climb(now) { api.shift = T * (1 - 1 / 6 - 0.07) - (now % T); return 3; }, // 二號車正要從窗邊出發；三號車剛離開山裡，往城裡爬
     // 單數組的車從城環的窗邊出發，雙數組從塔底出發，在半路接成同一條
-    update(now) { for (let i = 0; i < K; i++) { const back = i % 2, w = ((i >> 1) / (K / 2) + (now + api.shift) / T + (back ? 0.09 : 0)) % 1, f = back ? 1 - w : w, high = (i >> 1) % 2 && f < fj; if (i === 2) api.far = f; if (high) { const u = (f / fj) ** 1.25 * RISE.end; RISE.curve.getPointAt(u, p); RISE.curve.getTangentAt(u, t); } else { const u = lerp(0.012, end, f); curve.getPointAt(u, p); curve.getTangentAt(u, t); }
+    update(now) { for (let i = 0; i < K; i++) { const back = i % 2, w = ((i >> 1) / (K / 2) + (now + api.shift) / T + (back ? 0.09 : 0)) % 1, f = back ? 1 - w : w, high = (i >> 1) % 2 && f < fj; api.f[i] = f; if (high) { const u = (f / fj) ** 1.25 * RISE.end; RISE.curve.getPointAt(u, p); RISE.curve.getTangentAt(u, t); } else { const u = lerp(0.012, end, f); curve.getPointAt(u, p); curve.getTangentAt(u, t); }
       const k = ease(clamp(Math.min(f, 1 - f) * 22)), o = back ? -1.62 : 1.62; { const l = Math.hypot(t.x, t.z) || 1; p.x += (t.z / l) * o; p.z -= (t.x / l) * o; } p.y += 1.62 + Math.sin(now * 2.2 + i) * 0.12; pos[i].copy(p); yaw[i] = Math.atan2(t.x, t.z) + (back ? PI : 0); mm.compose(p, q.setFromEuler(e.set(-Math.asin(clamp(t.y, -0.5, 0.5)) * (back ? -1 : 1) * 0.6, yaw[i], 0)), s.setScalar(Math.max(k, 0.001))); for (const m of M) m.setMatrixAt(i, mm); } for (const m of M) m.instanceMatrix.needsUpdate = true; } };
   return api;
 }

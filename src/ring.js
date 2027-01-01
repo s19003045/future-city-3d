@@ -4,7 +4,7 @@ import { B, V, PI, TAU, clamp, lerp, ease, rnd, seed, sheet, dark, mixc, AIR } f
 import { MID, TOP, LOW, BAY, FLOOR, N, prof, on, wide, GAP, LOWGAP, DECKW, state } from './plan.js';
 import { Field, place, CITY } from './skin.js';
 import { limb } from './grown.js';
-import { CREAM, PALE, GREY, IRON, ORANGE, WOOD, OAK, STEEL, CYAN, AMBER, BLUE, plant, palm, tree, rail, pipe, flange, leafy, bed8 } from './props.js';
+import { CREAM, PALE, GREY, IRON, ORANGE, WOOD, OAK, STEEL, CYAN, AMBER, BLUE, LEAF as P_LEAF, plant, palm, tree, rail, pipe, flange, leafy, bed8 } from './props.js';
 
 const DECK = '#e6d8c4', H = PI / 2, { sin } = Math;
 const A = (o, dy) => Math.asin(clamp(Math.sign(dy) * Math.abs(dy / o.h) ** (N / 2), -1, 1)), AR = (o, dr) => Math.acos(clamp((Math.abs(dr) / o.w) ** (N / 2), 0, 1)); // 高度、離中線的距離 → 斷面上的角度
@@ -69,8 +69,39 @@ function topSide(b, o, L, open) { // 鋼架側面：深色內殼、窗、灰色�
 function deckTop(b, o, L, c, half = 6.6) { const y = o.y + o.h, e = wide(o, y - 0.9) + 0.1; b.use('shell').line(0); sweep(b, [[o.R + e, y - 0.9], [o.R + half, y]], L, CREAM); sweep(b, [[o.R - half, y], [o.R - e, y - 0.9]], L, CREAM); b.use('city'); sweep(b, [[o.R + half, y], [o.R - half, y]], L, c); arcRail(b, o.R + half - 0.25, y, L, ORANGE, 6); arcRail(b, o.R - half + 0.25, y, L, ORANGE, 5); return y; }
 const planks = (b, o, L, y) => { for (let i = -5; i <= 5; i++) sweep(b, [[o.R + i * 1.18 + 0.03, y + 0.012], [o.R + i * 1.18 - 0.03, y + 0.012]], L, dark(OAK, 0.8), 6); };
 function topBay(L, kind) { seed(kind ? 97 : 96); const b = B(), o = TOP; b.out = true; topSide(b, o, L, false); const y = deckTop(b, o, L, WOOD); planks(b, o, L, y); if (kind) glasshouse(b, y, o.R - 2.4, 14); else { for (const x of [-5.4, 0, 5.4]) { planter(b, x, y, o.R - 3.4, 2.4, 1.5, 3, 0.8); palm(b, x, y + 0.4, o.R - 3.4, 1.35); } bench(b, -2.7, y, o.R - 3.2); bench(b, 2.7, y, o.R - 3.2); } for (const x of [-6, 6]) light(b, x, y, o.R + 5.2); planter(b, 0, y, o.R + 5.5, 5, 0.9, 6, 0.6); return b; }
-function lowBay(L, kind) { seed(kind + 60); const b = B(), o = LOW, n = 6; b.out = true; b.line(0).use('shell'); for (const s of [0, 1]) { const f = (a0, a1) => (s ? [PI - a1, PI - a0] : [a0, a1]), w0 = A(o, 0.1), w1 = A(o, 2.2), t = A(o, 2.75); let q = f(-H, w0); b.use('shell'); belt(b, o, ...q, 0, L, CREAM, n); q = f(w0, w1); b.use('pane'); belt(b, o, ...q, -0.16, L, '#8fc8e8', 2); q = f(w1, t); b.use('shell'); belt(b, o, ...q, 0, L, CREAM, 1); b.use('tshell').line(0.8); { const [c0, c1] = f(-1.4, t); limb(b, Array.from({ length: 11 }, (_, i) => on(o, -L / 2 + (Math.sin(i * 1.3 + kind) * 0.3) / o.R, lerp(c0, c1, i / 10), 0.16)), 0.42, 0.34, BARK[kind % 2], { seg: 16, tube: 6 }); } b.line(0).use('glowS'); q = f(A(o, -1.3), A(o, -1.12)); belt(b, o, ...q, 0.06, L, s ? CYAN : AMBER, 1); }
-  const y = deckTop(b, o, L, kind ? '#8fb85a' : '#a4c464', 6.6), W = [[o.R + 1.3, y + 0.02], [o.R - 1.1, y + 0.02]]; b.use('city').line(0); sweep(b, W, L, '#dcc7a4'); for (let i = 0; i < 5; i++) { const x = -6.4 + i * 3.2, z = o.R + (i % 2 ? 3.8 : -3.6); if (i % 2 === kind) tree(b, x, y, z, rnd(1.2, 1.6), i % 3 ? undefined : ['#e8a0b8', '#f0b8c8', '#e58aa8'], true); else plant(b, x, y, z, 1.3, 16); } for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = rnd(-7.6, 7.6), z = o.R + (s > 0 ? rnd(1.9, 5.6) : rnd(-5.6, -1.7)); plant(b, x, y - 0.05, z, rnd(0.45, 0.8), 7, i % 5 ? undefined : ['#f0b0d0', '#ffd86a', '#fff4e0', '#c9a0e8']); } bench(b, 1.6, y, o.R - 1.7); light(b, -1.4, y, o.R + 1.8); return b; }
+// 花園環：彎彎的小路和一條小溪，高的樹、開花的灌木、蕨和草一層一層，不是一片平的草地
+const LANE = (u) => 1.5 * sin(TAU * u), CREEK = (u) => -3.5 + 0.75 * sin(TAU * u + 2.2); // 每一格頭尾接得起來
+const PETALS = ['#f0b0d0', '#ffd86a', '#fff4e0', '#c9a0e8', '#ff9fa8'];
+// 垂著頭的鈴蘭燈
+export const bell = (b, x, y, z, a, h = 3.1) => { const d = (k) => [x + sin(a) * k, z + Math.cos(a) * k], p = (k, q) => [d(k)[0], y + q, d(k)[1]]; b.use('tshell').line(0.5); limb(b, [p(0, -0.1), p(-0.1, h * 0.55), p(0.25, h * 0.95), p(0.9, h), p(1.25, h * 0.84)], 0.11, 0.045, '#8fb45e', { seg: 11, tube: 5 }); b.line(0.5).lathe([[0.05, 0.42], [0.2, 0.34], [0.27, 0.12], [0.36, 0]], '#fff4e4', ...p(1.25, h * 0.84 - 0.42), { seg: 9 }).line(0).use('glow').ball(0.16, '#ffdf9a', ...p(1.25, h * 0.84 - 0.36), { seg: 7 }); for (const s of [-1, 1]) leafy(b.use('tleaf'), x, y, z, a + s * 1.3, 0.9, 1.3, 0.26, '#6cb23c', 0.5); b.use('city'); };
+const bush = (b, x, y, z, s, flower) => { b.use('tleaf').line(0); for (let i = 0; i < 4; i++) { const a = i * 2.1 + x; b.add(new THREE.IcosahedronGeometry(s * rnd(0.5, 0.72), 1), ['#5a9a3c', '#6cae44', '#7fb850', '#4f8c38'][i], x + sin(a) * s * 0.5 * (i > 0), y + s * (0.42 + 0.14 * (i % 2)), z + Math.cos(a) * s * 0.5 * (i > 0), { scale: [1, 0.82, 1] }); } if (flower) for (let i = 0; i < 11; i++) { const a = i * 2.4, q = s * (0.35 + 0.55 * (i / 11)); b.add(new THREE.IcosahedronGeometry(s * 0.1, 0), flower, x + sin(a) * q, y + s * (1.02 - 0.5 * (i / 11) ** 2), z + Math.cos(a) * q); } b.use('city'); };
+function lowBay(L, kind) {
+  seed(kind + 60); const b = B(), o = LOW, n = 6; b.out = true; b.line(0).use('shell');
+  for (const s of [0, 1]) { const f = (a0, a1) => (s ? [PI - a1, PI - a0] : [a0, a1]), w0 = A(o, 0.1), w1 = A(o, 2.2), t = A(o, 2.75); let q = f(-H, w0); b.use('shell'); belt(b, o, ...q, 0, L, CREAM, n); q = f(w0, w1); b.use('pane'); belt(b, o, ...q, -0.16, L, '#8fc8e8', 2); q = f(w1, t); b.use('shell'); belt(b, o, ...q, 0, L, CREAM, 1); b.use('tshell').line(0.8); { const [c0, c1] = f(-1.4, t); limb(b, Array.from({ length: 11 }, (_, i) => on(o, -L / 2 + (Math.sin(i * 1.3 + kind) * 0.3) / o.R, lerp(c0, c1, i / 10), 0.16)), 0.42, 0.34, BARK[kind % 2], { seg: 16, tube: 6 }); } b.line(0).use('glowS'); q = f(A(o, -1.3), A(o, -1.12)); belt(b, o, ...q, 0.06, L, s ? CYAN : AMBER, 1); }
+  const y = deckTop(b, o, L, '#8fb25c', 6.6), P = (u, r, h = 0) => polar(o.R + r, lerp(-L / 2, L / 2, u), y + h), ry = (u) => lerp(-L / 2, L / 2, u);
+  // 起伏的草地：小路和溪邊低，兩側高
+  const hill = (u, r) => 0.5 * clamp((Math.abs(r - LANE(u)) - 1.2) / 2) * clamp((Math.abs(r - CREEK(u)) - 0.5) / 1.1) * clamp((6.3 - Math.abs(r)) / 1.2) * (0.6 + 0.4 * sin(u * TAU * 2 + r));
+  b.use('tshell').line(0); grid(b, (u, v) => { const r = lerp(6.35, -6.35, v); return P(u, r, 0.03 + hill(u, r)); }, 26, 20, (x, h, z) => mixc(mixc('#6f9a44', '#a8c866', clamp(0.5 + 0.5 * sin(x * 1.1 + z * 0.7))), '#c8d486', clamp((h - y) * 1.3)));
+  const strip = (f, w, h, c, m, seg = 26) => { b.use(m).line(0); grid(b, (u, v) => P(u, f(u) + lerp(w, -w, v), h), seg, 2, c); };
+  strip(LANE, 1.12, 0.07, '#cdb78e', 'city'); strip(LANE, 0.92, 0.085, '#e2cfa6', 'city'); strip(CREEK, 0.62, 0.05, '#a8a088', 'city'); strip(CREEK, 0.42, 0.075, '#5cc4e8', 'aqua'); b.use('city');
+  for (let i = 0; i < 20; i++) { const u = rnd(), s = i % 2 ? 1 : -1; b.line(0.2).add(new THREE.IcosahedronGeometry(rnd(0.14, 0.3), 0), ['#b8b09c', '#9c9686', '#cfc6b0'][i % 3], ...P(u, CREEK(u) + s * rnd(0.5, 0.72), 0.08), { scale: [1, 0.6, 1] }); }
+  // 小路跨過溪的踏腳石、坐的木頭
+  const seat = (u, r) => { const [x, , z] = P(u, r); b.at(x, y + 0.05, z, ry(u) + (r > 0 ? PI : 0), (b) => { b.use('tshell').line(0.6).cyl(0.34, 0.38, 2.3, '#b98a55', 0, 0.34 - 1.15, 0, { rz: H, seg: 9 }).line(0); for (const s of [-1, 1]) b.cyl(0.3, 0.3, 0.03, '#e6c998', s * 1.16, 0.33, 0, { rz: H, seg: 9 }); }); b.use('city'); };
+  const fern = (u, r, s) => plant(b, ...P(u, r, hill(u, r)), s, 9, ['#5a9a3c', '#7fb850', '#98c460']);
+  if (kind) { // 野花和水邊：一棵開花的大樹，灌木一叢一叢
+    tree(b, ...P(0.3, 4.3, 0.1), 1.9, ['#f0b8c8', '#e8a0b8', '#f6ccd8'], true); tree(b, ...P(0.84, -5.2, 0.1), 1.25, undefined, true); palm(b, ...P(0.08, -5.4, 0.1), 1.25);
+    bush(b, ...P(0.62, 4.6, 0.2), 1.25, '#ffd86a'); bush(b, ...P(0.78, 5.2, 0.1), 0.95); bush(b, ...P(0.45, -5.5, 0.1), 1.05, '#c9a0e8'); bush(b, ...P(0.03, 5.0, 0.1), 1.1, '#fff4e0'); bell(b, ...P(0.14, LANE(0.14) + 1.5), ry(0.14) + PI); seat(0.66, LANE(0.66) + 1.9);
+  } else { // 果園：三棵高低不同的果樹，樹下種菜和香草
+    for (const [u, r, s, c] of [[0.2, 4.6, 1.75, '#f08a3a'], [0.56, 5.0, 1.35, '#e8564a'], [0.72, -5.3, 1.5, '#f0c040']]) { const [x, h, z] = P(u, r, 0.1); tree(b, x, h, z, s, undefined, true); b.use('tshell').line(0.3); for (let i = 0; i < 9; i++) { const a = i * 2.4, k = 0.92 * s; b.ball(0.13 * s, c, x + sin(a) * k, h + (2.15 + 0.35 * sin(i * 1.7)) * s, z + Math.cos(a) * k, { seg: 7 }); } b.use('city'); }
+    bush(b, ...P(0.38, 5.4, 0.1), 0.95, '#ff9fa8'); bush(b, ...P(0.9, 4.9, 0.1), 1.2, '#f0b0d0'); bush(b, ...P(0.3, -5.5, 0.1), 1.0); bell(b, ...P(0.84, LANE(0.84) + 1.5), ry(0.84) + PI); seat(0.34, LANE(0.34) - 2.0);
+    // 花藤彎成的門，從小路上跨過去
+    const arch = (u, k) => Array.from({ length: 9 }, (_, i) => { const a = PI - (i / 8) * PI; return P(u + 0.004 * k * sin(i), LANE(u) + Math.cos(a) * (1.9 + 0.12 * k), Math.sin(a) ** 0.7 * (3.1 + 0.16 * k) - 0.1); }); b.use('tshell').line(0.5).tube(arch(0.5, 0), 0.13, '#a9784a', { seg: 18, tube: 6 }).tube(arch(0.5, 1), 0.08, '#8fb45e', { seg: 18, tube: 5 });
+    for (let i = 1; i < 16; i++) { const a = PI - (i / 16) * PI, [x, h, z] = P(0.5, LANE(0.5) + Math.cos(a) * 1.95, Math.sin(a) ** 0.7 * 3.15); for (let j = 0; j < 3; j++) leafy(b.use('tleaf').line(0), x, h, z, i + j * 2.1, -0.8, 0.5, 0.13, j ? P_LEAF[(i + j) % 4] : PETALS[i % 5], 0.7); } b.use('city');
+  }
+  for (let i = 0; i < 15; i++) { const u = (i + rnd(0.2, 0.8)) / 15, s = i % 2 ? 1 : -1; fern(u, LANE(u) + s * rnd(1.45, 2.0), rnd(0.45, 0.75)); }
+  for (let i = 0; i < 16; i++) { const u = (i + 0.5) / 16, r = i % 3 ? rnd(3.2, 6) : rnd(-6, -4.7); plant(b, ...P(u, r, hill(u, r) * 0.9), rnd(0.5, 0.9), 7, i % 2 ? [PETALS[i % 5], PETALS[(i + 1) % 5], '#7fb850'] : undefined); }
+  return b;
+}
 
 // 斷面的形狀，off 往外多寬
 const section = (o, k = 1) => { const S = new THREE.Shape(); for (let i = 0; i < 40; i++) { const [r, y] = prof(o, (i / 40) * TAU); const x = (r - o.R) * k, h = (y - o.y) * k; i ? S.lineTo(x, h) : S.moveTo(x, h); } return S; };
@@ -110,7 +141,7 @@ export function makeRings(scene, G) {
   F.lowA = new Field(scene, lowBay(LL, 0), lows.filter((_, i) => i % 2 === 0), { near: 40, cast: true }); F.lowB = new Field(scene, lowBay(LL, 1), lows.filter((_, i) => i % 2), { near: 40, cast: true });
   const b = B(); connector(b, TOP, GAP.a + GAP.half, -1); connector(b, TOP, GAP.a - GAP.half, 1); endWall(b, LOW, LOWGAP, -1); endWall(b, LOW, -LOWGAP, 1);
   // 四條橋，把環接到塔上
-  for (const o of [LOW, MID, TOP]) for (let i = 0; i < 4; i++) b.at(0, o.y, 0, PI / 4 + i * H, (b) => { const r0 = o === LOW ? 13 : o === MID ? 6 : 2.4, r1 = o.R - o.w + 0.8; b.use('city').line(1).box(3.4, 1.1, r1 - r0, CREAM, 0, -1, (r0 + r1) / 2, { r: 0.35 }).line(0).box(2.5, 0.06, r1 - r0, DECK, 0, 0.1, (r0 + r1) / 2); for (const s of [-1, 1]) rail(b, Array.from({ length: 7 }, (_, j) => [s * 1.5, 0.1, lerp(r0 + 0.5, r1 - 0.3, j / 6)]), 1, ORANGE); b.line(0.8).tube([[0, -5.5, r0 + 1], [0, -1, r1 - 4]], 0.4, GREY, { seg: 1, tube: 8 }).line(0).use('glow').box(0.3, 0.1, r1 - r0 - 1, CYAN, 0, -1.08, (r0 + r1) / 2).use('city'); });
+  for (const o of [LOW, MID, TOP]) for (let i = 0; i < 4; i++) b.at(0, o.y, 0, PI / 4 + i * H, (b) => { const r0 = o === LOW ? 13 : o === MID ? 6 : 2.4, r1 = o.R - o.w + 0.8; b.use('city').line(1).box(3.4, 1.1, r1 - r0, CREAM, 0, -1, (r0 + r1) / 2, { r: 0.35 }).line(0).box(2.5, 0.06, r1 - r0, DECK, 0, 0.1, (r0 + r1) / 2); for (const s of [-1, 1]) rail(b, Array.from({ length: 7 }, (_, j) => [s * 1.5, 0.1, lerp(r0 + 0.5, r1 - 0.3, j / 6)]), 1, ORANGE); limb(b.line(0.8), o === LOW ? [[0, -7.7, 15.4], [0.3, -5.6, 16.2], [-0.25, -2.8, 20], [0, -0.9, 27]] : o === MID ? [[0, -7.5, 9], [0.3, -4.6, 11.5], [-0.2, -2, 17], [0, -0.8, 25]] : [[0, -6.5, 6], [0.25, -3.6, 9], [-0.2, -1.7, 16], [0, -0.8, 27]], 0.6, 0.22, BARK[i % 2], { seg: 12, tube: 7 }); b.line(0).use('glow').box(0.3, 0.1, r1 - r0 - 1, CYAN, 0, -1.08, (r0 + r1) / 2).use('city'); });
   const still = b.build({ cell: 40 }); G.add(still);
 
   // ---- 吊裝：最後一段 ----

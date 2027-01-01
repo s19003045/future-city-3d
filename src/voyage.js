@@ -80,7 +80,7 @@ function route(legs, D) {
 }
 
 export function makeVoyage(scene) {
-  MAT.whale = SKIN; MAT.whaleglow = LIT; const b = B(), { glass } = whale(b), docks = SISTERS.map(sisterDock), lines = LEGS.map((l, i) => route(l, docks[i - 1])), ways = lines.map((l) => l.curve), N = ways.length, C = V(SPIRE.x, 0, SPIRE.z), OFF = [0, 60, 180, 120], M = [], add = (g, m, o, ord) => { const x = new THREE.InstancedMesh(g, m, N); x.frustumCulled = false; x.raycast = () => {}; x.userData.skip = true; if (ord) x.renderOrder = ord; if (o) x.castShadow = true; scene.add(x); M.push(x); return x; };
+  MAT.whale = SKIN; MAT.whaleglow = LIT; const b = B(), { glass } = whale(b), docks = SISTERS.map(sisterDock), lines = LEGS.map((l, i) => route(l, docks[i - 1])), ways = lines.map((l) => l.curve), N = ways.length, C = V(SPIRE.x, 0, SPIRE.z), OFF = [0, 105, 195, 150], M = [], add = (g, m, o, ord) => { const x = new THREE.InstancedMesh(g, m, N); x.frustumCulled = false; x.raycast = () => {}; x.userData.skip = true; if (ord) x.renderOrder = ord; if (o) x.castShadow = true; scene.add(x); M.push(x); return x; };
   for (const { geo, mat } of parts(b)) { add(geo, mat); if (mat === SKIN) { const l = add(geo, LINE, false, 1.5); l.userData.line = true; } } add(glass, GLASS, false, 6);
   const now = ways.map(() => ({ s: 0, stop: -1, k: 0, u: 0, n: 0 })), hold = ways.map(() => 0), pos = V(), tan = V(), q4 = new THREE.Quaternion(), q = q4, e = new THREE.Euler(0, 0, 0, 'YXZ'), one = V(1, 1, 1), mats = ways.map(() => new THREE.Matrix4()), turn = ways.map(() => 0), yaws = ways.map(() => 0), gone = ways.map(() => false), NONE = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -94,11 +94,11 @@ export function makeVoyage(scene) {
   const perch = Array.from({ length: n }, (_, i) => { const a = GAP.a + GAP.half + 0.12 + (i / n) * (TAU - GAP.half * 2 - 0.24), r = TOP.R + TOP.w - 1.35; return [V(...toWorld(Math.sin(a) * r, TOP.y + TOP.h + 1.02, Math.cos(a) * r)), a]; }), bp = V(), bq = V(), m = new THREE.Matrix4(), bs = V(1.5, 1.5, 1.5); let drip = 0, next = 0;
   const birdAt = (i, t, out) => { const a = (i / n) * TAU + t * 0.034 * (i % 2 ? 1 : -1) + Math.sin(t * 0.05 + i) * 0.3, w = Math.sin(t * 0.13 + i * 1.7), r = 122 + 46 * w, x = SPIRE.x + Math.sin(a) * r, z = SPIRE.z + Math.cos(a) * r; return out.set(x, Math.max(lerp(44, 6, ease((w + 1) / 2)) + Math.sin(t * 0.9 + i * 2) * 1.6, height(x, z) + 15), z); };
 
-  const api = { mats, yaws, docks: [homeDock, ...docks], lines, now, hold, size(px) { seeds.material.uniforms.px.value = px; }, ways, clock: PERIOD - 47, haste: 1, ridden: -1, shy: 3, // 一打開，第一艘正從岩台後面過來，準備靠岸
+  const api = { mats, yaws, docks: [homeDock, ...docks], lines, now, hold, size(px) { seeds.material.uniforms.px.value = px; }, ways, clock: PERIOD - 55, haste: 1, ridden: -1, shy: 3, off: OFF, // 一打開，天上先空著；過一分鐘，第一艘才從岩台後面游過來
     dockOf: (i, k) => (k ? i : 0), // 第 i 艘的第 k 站是哪一座碼頭（0 是本城）
     // 本城碼頭：現在停著誰，或下一艘是誰、還要幾秒
     board() { let best = null; for (let i = 0; i < N; i++) { const c = (((api.clock + OFF[i]) % PERIOD) + PERIOD) % PERIOD; if (c < STAY - 3) return { ship: i, wait: 0 }; if (!best || PERIOD - c < best.wait) best = { ship: i, wait: PERIOD - c }; } return best; },
-    depart(i, left = 6) { api.clock += PERIOD * 2; const c = (api.clock + OFF[i]) % PERIOD; api.clock += STAY - left - c; api.haste = 1; }, // 換到第 i 艘快要開的那一刻
+    depart(i, left = 6, k = 0) { api.clock += PERIOD * 2; const c = (api.clock + OFF[i]) % PERIOD; api.clock += (k ? lines[i].legsT[1] + STAY : STAY) - left - c; api.haste = 1; }, // 換到第 i 艘快要從第 k 站開走的那一刻
     // 船上的一個位置（船身座標）→ 世界座標，跟著船身一起起伏
     on(id, x, y, z, t, out) { return out.set(x, y + swayAt(id, z, t), z).applyMatrix4(mats[id]); }, deck: DECK - 0.24,
     gone, update(t, dt, cam) {

@@ -43,7 +43,7 @@ export function makeGather(scene, G) {
   const tall = (e) => Math.round(e.s * 185), days = (e) => Math.max(0, Math.floor((Date.now() - e.o.at) / DAY));
   return { tall, days, thirsty: (e) => !(Date.now() - (e.o.w ?? 0) < DAY / 2), water(e) { e.o.w = Date.now(); e.o.v = (e.o.v ?? 0) + 1; e.s = size(e.o); e.k = 0.55; save(); },
     near(ray) { let best = null, m = 0.9; const p = V(); for (const e of grown) { p.copy(e.pos); p.y += e.s * 0.9; const d = ray.distanceToPoint(p); if (d < m && p.distanceTo(ray.origin) < 60) { m = d; best = e; } } return best; }, get last() { const e = grown[grown.length - 1]; return e ? { n: e.o.n, cm: tall(e), old: days(e) > 0 } : null; },
-    trees: grown, back, get full() { return mine.length >= SPOT.length; }, plant(name) { const o = { n: name, at: Date.now(), v: 0 }; mine.push(o); const kept = save(); return { ...stand(o, mine.length - 1, true), kept }; },
+    trees: grown, back, get full() { return mine.length >= SPOT.length; }, get next() { return SPOT[mine.length]; }, plant(name) { const o = { n: name, at: Date.now(), v: 0 }; mine.push(o); const kept = save(); return { ...stand(o, mine.length - 1, true), kept }; },
     size(px) { soup.material.uniforms.px.value = px; }, update(t, dt) { for (const e of grown) if (e.k < 1) { e.k = Math.min(1, e.k + dt * 0.34); const u = ease(e.k); e.T.scale.set(e.s * u, e.s * u * (1 + 0.1 * sin(e.k * 9) * (1 - e.k)), e.s * u); } } };
 }
 void CREAM; void PALE; void BAY; void place; void rnd;

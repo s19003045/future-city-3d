@@ -1,6 +1,6 @@
 // 屋頂街區和上層環的人群：白天一群一群在一起，黃昏提著燈走上來，等花瓣合起來
 import { B, TAU, PI, AIR, V, clamp, ease, lerp } from './kit.js';
-import { MID, TOP, GAP, YAW, toWorld } from './plan.js';
+import { MID, TOP, GAP, YAW, toWorld, inTower, TOWERS, TBASE, PLINTH, TF } from './plan.js';
 import { makeCrowd } from './mini.js';
 import { grid } from './ring.js';
 
@@ -30,12 +30,15 @@ export function makeTown(scene) {
   // 看花合起來的地方：幾家人站在一起，大人牽著小孩
   [[-0.2, 0.6, 1.05], [-0.177, 0.9, 0.76], [-0.155, 0.6, 1.05], [-0.1, 1.5, 1.05], [-0.08, 1.7, 1.02], [0.082, 0.5, 1.05], [0.102, 0.8, 0.72], [0.12, 0.9, 0.8], [0.142, 0.5, 1.05], [0.185, 1.4, 1.05], [0.206, 1.2, 1.05]].forEach(([a, z, s], i) => { const phi = DUSKSPOT + a; dusk.push({ v: i * 7 + 3, s, phi, r: TOP.R + z, door: DOORS[a < 0 ? 3 : 4], late: (i % 4) * 0.7 }); });
   const H = hatches(); scene.add(H); H.traverse((o) => { o.raycast = () => {}; });
+  // 共用的窗，對面那一家：坐著吃飯，你走近就一個一個抬頭揮手。at 是塔裡的座標
+  const pane = (x, z) => toWorld(...(([a, b]) => [a, TBASE + PLINTH + 4 * TF, b])(inTower(TOWERS[0], x, z))), twin = [[0, -1.3, 0, 0.82, 1], [-0.82, -0.62, 1.15, 0.78, 3], [0.82, -0.66, -1.15, 0.6, 5]].map(([x, z, ry, s, v], i) => { const p = pane(-2.1 + x, z), q = pane(-2.1 + x, z + 1), yaw = Math.atan2(q[0] - p[0], q[2] - p[2]) + ry; return { x: p[0], y: p[1] + 0.42 - 0.52 * s, z: p[2], yaw, home: yaw, sit: 1, s, v, i, wave: 0 }; }), W = makeCrowd(scene, twin, 46, 'tide'), wc = V(...pane(-2.1, 0.4)); let met = 0;
   const A = makeCrowd(scene, day, 170), C = makeCrowd(scene, dusk, 330), c0 = V(...toWorld(0, ROOF, 0)), c1 = V(...toWorld(0, HIGH, 0)), at = V();
-  const T = { t: 0, day, dusk, rise: 0, // rise：大家把燈舉高
+  const T = { t: 0, day, dusk, twin, rise: 0, // rise：大家把燈舉高
     update(cam, t, dt) {
       const k = AIR.night.value, up = k > 0.14; T.t = up ? T.t + dt : Math.max(0, T.t - dt * 4); const lit = ease((k - 0.2) / 0.3);
       A.on = cam.distanceTo(c0) < 230; if (A.on || day[0].show !== 0) { const vis = 1 - ease((k - 0.5) / 0.2); for (const o of day) { o.go(t, o); o.lamp = 0; o.show = vis; } let m = 1e9; for (const o of day) { const d = (o.x - cam.x) ** 2 + (o.y - cam.y) ** 2 + (o.z - cam.z) ** 2; if (d < m) { m = d; at.set(o.x, o.y, o.z); } } A.update(cam, vis > 0 ? at : at.set(1e5, 0, 0), dt); }
       if (T.t > 0 || C.on) { let m = 1e9; for (const o of dusk) { const go = Math.atan2(sin(o.phi - o.door), cos(o.phi - o.door)), L = abs(go) * TOP.R + 3, d = (T.t - o.late) * 1.9, u = clamp((d - 3) / (L - 3)), here = d >= L; const r = d < 3 ? lerp(DOOR_R - 0.2, TOP.R + 0.4, clamp(d / 3)) : lerp(TOP.R + 0.4, o.r, ease(clamp((d - L + 4) / 4))), w = toWorld(sin(o.door + go * u) * r, HIGH, cos(o.door + go * u) * r); o.x = w[0]; o.y = w[1]; o.z = w[2]; const phi = o.door + go * u; o.yaw = YAW + phi + (d < 3 ? 0 : here ? PI + 0.14 * sin(t * 0.4 + o.v) : go > 0 ? PI / 2 : -PI / 2); o.walk = here ? 0 : 0.8; o.show = d > 0 ? 1 : 0; o.lamp = lit; o.wave = here && T.rise > 0.05 && o.v % 4 !== 1 ? -T.rise * (0.9 + 0.1 * sin(t * 1.4 + o.v)) : 0; const q = (o.x - cam.x) ** 2 + (o.y - cam.y) ** 2 + (o.z - cam.z) ** 2; if (q < m) { m = q; at.set(o.x, o.y, o.z); } } C.update(cam, T.t > 0 ? at : at.set(1e5, 0, 0), dt); }
+      const d = cam.distanceTo(wc); if (d < 5.2) met += dt; else if (d > 9) met = 0; for (const o of twin) { const k = met - o.i * 0.5; if (k > 0.4 && k - dt <= 0.4) o.hey = 3.2; o.yaw = o.home + 0.1 * sin(t * 0.5 + o.i * 2); o.wave = o.hey > 0 ? 0 : -0.3 - 0.14 * sin(t * 1.5 + o.i * 2.1); } W.update(cam, wc, dt);
       void c1; } };
   return T;
 }

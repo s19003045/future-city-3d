@@ -58,7 +58,7 @@ export const setLod = (g, l) => { const [a, n] = g.userData.lods[l]; g.setDrawRa
 export const full = (g) => g.userData.lods?.[0][1] ?? g.index?.count ?? g.attributes.position.count; // 完整的那一段有幾個索引
 export const fit = (d, px = PX.v) => { let l = 0; while (l < ERR.length - 1 && ERR[l + 1] < d * px) l++; return l; };
 // 鏡頭看得到的範圍，每一格更新一次。重複的模組用它挑出背後、旁邊看不到的那幾份
-export const VIEW = { f: new THREE.Frustum(), m: new THREE.Matrix4(), set(cam) { this.f.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
+export const VIEW = { f: new THREE.Frustum(), m: new THREE.Matrix4(), x: new THREE.Vector3(1, 0, 0), /* 畫面的右邊是哪個方向 */ set(cam) { this.x.setFromMatrixColumn(cam.matrixWorld, 0); this.f.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
 // 由近到遠畫：被前面擋住的地方就不用上色。差不多遠的再依材質排，少換幾次設定
 export const nearFirst = (cam) => { const far = (o) => { const u = o.object.userData.d; if (u !== undefined) return Math.floor(Math.log2(u + 3) * 1.5); const { near: n, far: f } = cam; return Math.floor(Math.log2(Math.max(0, (2 * f * n) / Math.max(1e-6, f + n - o.z * (f - n)) - 1) + 3) * 1.5); }; return (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || far(a) - far(b) || a.material.id - b.material.id || a.z - b.z || a.id - b.id; };
 // 影子：畫的那一刻換成簡單的一段，畫完換回來

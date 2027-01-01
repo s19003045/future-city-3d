@@ -45,10 +45,15 @@ const towerNear = (x, z) => TOWERS.find((t) => { const [a, b] = toTower(t, x, z)
 export const PIER = { phi: -0.52, z0: 53.8, z1: 75.4, half: 2.7 };
 const ps = Math.sin(PIER.phi), pc = Math.cos(PIER.phi); export const pierAt = (a, b) => [a * pc - b * ps, a * ps + b * pc]; // [左右, 往外]
 export const onPier = (a, b) => { const [u, q] = pierAt(a, b); return q > PIER.z0 && q < PIER.z1 && Math.abs(u) < PIER.half + 0.5; };
+// ---- 遠方的城、山裡的小站：各有各的座標（+z 朝著本城）。floors 是站得住的高度，push 是擋路的東西，s 是人的大小 ----
+export const AFAR = [];
+export const addAfar = (o) => { o.cos = Math.cos(o.ry); o.sin = Math.sin(o.ry); AFAR.push(o); return o; }, afarAt = (x, z) => AFAR.find((c) => Math.hypot(x - c.at[0], z - c.at[2]) < c.r);
+export const toAfar = (c, x, z) => { const a = x - c.at[0], b = z - c.at[2]; return [a * c.cos - b * c.sin, a * c.sin + b * c.cos]; }, fromAfar = (c, x, y, z) => [c.at[0] + x * c.cos + z * c.sin, c.at[1] + y, c.at[2] - x * c.sin + z * c.cos];
 // ---- 站得住的地方：比 y 低一點、最高的那一面 ----
 const hc = Math.cos(0.5), hs = Math.sin(0.5);
 const hut = (x, z) => { const a = x - HUT.x, b = z - HUT.z, u = a * hc - b * hs, v = a * hs + b * hc; return u > -1.9 && u < 4.5 && v > -1.7 && v < 2 ? HUT.y : null; };
 export function surfaces(x, z) {
+  const far = afarAt(x, z); if (far) return far.floors(...toAfar(far, x, z)).map((y) => y + far.at[1]);
   const L = [height(x, z)], h = hut(x, z); if (h !== null) L.push(h); const [a, , b] = toCity(x, 0, z), r = Math.hypot(a, b), phi = Math.atan2(a, b), add = (y) => L.push(y + SPIRE.y); if (onPier(a, b)) add(60); if (r > 70) return L;
   for (const d of DECK) if (r < d.r) add(d.y); if (Math.abs(r - LOW.R) < 6.4 && Math.abs(phi) > LOWGAP + 0.03) add(LOW.y + LOW.h); if (r > ROOM.hall && r < ROOM.front) FLOOR.forEach(add);
   if (r - MID.R > DECKW[0] && r - MID.R < DECKW[1]) add(MID.y + MID.h); if (Math.abs(r - TOP.R) < 6 && (Math.abs(ang(phi - GAP.a)) > GAP.half + 0.03 || state.joined)) add(TOP.y + TOP.h);
@@ -56,10 +61,11 @@ export function surfaces(x, z) {
 }
 export const state = { joined: false };
 export function floorAt(x, y, z, step = 0.9) { let best = -1e9; for (const f of surfaces(x, z)) if (f <= y + step && f > best) best = f; return best; }
-export const scaleAt = (x, y, z) => { const [a, , b] = toCity(x, y, z); return lerp(S, 1, ease((Math.hypot(a, b) - 75) / 40)); };
+export const scaleAt = (x, y, z) => { const far = afarAt(x, z); if (far) return far.s; const [a, , b] = toCity(x, y, z); return lerp(S, 1, ease((Math.hypot(a, b) - 75) / 40)); };
 
 // ---- 牆：把走不過去的位置推回來 ----
 export function push(x, y, z, ox, oz) {
+  const far = afarAt(x, z); if (far) { const [u, v] = far.push(...toAfar(far, x, z), y - far.at[1], ...toAfar(far, ox, oz)), w = fromAfar(far, u, 0, v); return [w[0], w[2]]; }
   let [a, h, b] = toCity(x, y, z); const [oa, , ob] = toCity(ox, y, oz), pad = 0.55; const done = () => { const w = toWorld(a, h, b); return [w[0], w[2]]; };
   const r = Math.hypot(a, b); if (h > TBASE - 1 && h < TBASE + 5 && r > MID.R + DECKW[1] - 1.2 && r < 80) { let [u, q] = pierAt(a, b); const [u0, q0] = pierAt(oa, ob); if (Math.abs(q0 > 56 ? u0 : u) < PIER.half + 0.1 && q0 > 40) { if (q > 55.4) u = clamp(u, -PIER.half, PIER.half); q = Math.min(q, PIER.z1 - 0.6); a = u * pc + q * ps; b = q * pc - u * ps; return done(); } } if (r > 75) { for (const [px, pz, R] of [[-4.5, -3.7, 2.0], [0, 0, 0.55], [0.98, 0.66, 0.5], [1.62, 0.5, 0.5]]) { const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz); if (d < R && d > 1e-4) { x = px + (dx / d) * R; z = pz + (dz / d) * R; } } return [x, z]; }
   const ringClamp = (lo, hi) => { const q = Math.hypot(a, b) || 1, k = clamp(q, lo, hi) / q; a *= k; b *= k; };
@@ -80,6 +86,7 @@ export function push(x, y, z, ox, oz) {
 // ---- 視線碰到什麼：用來決定縮放往哪裡靠、點一下去哪裡 ----
 const inRing = (o, r, y) => Math.abs((r - o.R) / o.w) ** N + Math.abs((y - o.y) / o.h) ** N < 1;
 export function solid(x, y, z, xray) {
+  const far = afarAt(x, z); if (far) { const h = y - far.at[1]; return h < 30 && far.floors(...toAfar(far, x, z)).some((f) => h < f && h > f - 1.4); }
   if (y < 130 && y < height(x, z)) return true; const [a, h, b] = toCity(x, y, z), r = Math.hypot(a, b); if (r > 68 || h > 128) return false; if (h < 0.5 && r < 36) return true; const phi = Math.atan2(a, b);
   if (h > MID.y - MID.h && h < MID.y + MID.h && inRing(MID, r, h)) { if (!xray) return true; if (r < ROOM.back && r > ROOM.hall - 2) return true; return FLOOR.some((f) => h < f && h > f - 0.5); }
   if (inRing(LOW, r, h) && Math.abs(phi) > LOWGAP) return true; if (inRing(TOP, r, h)) return true;
@@ -93,7 +100,7 @@ export const toCityV = (v) => { const q = toCity(v.x, v.y, v.z); return V(q[0], 
 // ---- 電梯：城市電梯串起主塔和環；每棟塔樓有自己的電梯 ----
 const stop = (name, x, y, z, look) => ({ name, at: toWorld(x, y, z), look });
 export const LIFTS = [{ name: '城市電梯', stops: [
-  stop('上層環', Math.sin(0.35) * 50, TOP.y + TOP.h, Math.cos(0.35) * 50, 0), stop('屋頂街區', 0, MID.y + MID.h, 47, 0), ...FLOOR.map((y, i) => stop(`${5 - i} 樓 ${FNAME[i]}`, 2.9, y, 46.4, -1.24)), stop('花園平台', 0, DECK[2].y, 9.6, Math.PI), stop('下層花園環', Math.sin(1.2) * 43, LOW.y + LOW.h, Math.cos(1.2) * 43, 1.2), stop('核心平台', 6.5, DECK[1].y, 13, Math.PI + 0.45), stop('主塔地面', 6, DECK[0].y, 23.5, 0),
+  stop('上層環', Math.sin(0.35) * 50, TOP.y + TOP.h, Math.cos(0.35) * 50, 0), stop('屋頂街區', 0, MID.y + MID.h, 47, 0), ...FLOOR.map((y, i) => stop(`${5 - i} 樓 ${FNAME[i]}`, 2.9, y, 46.4, -1.24)), stop('花園平台', 0, DECK[2].y, 9.6, Math.PI), stop('下層花園環', Math.sin(1.2) * 43, LOW.y + LOW.h, Math.cos(1.2) * 43, 1.2), stop('城市的心', 6.5, DECK[1].y, 13, Math.PI + 0.45), stop('主塔地面', 6, DECK[0].y, 23.5, 0),
 ] }, ...TOWERS.map((t) => ({ name: t.kind === 'lab' ? '生態研究塔' : '居住塔', tower: t, stops: [6, 5, 4, 3, 2, 1, 0].map((i) => { const [x, z] = inTower(t, 0, 1.7); return stop(`${i + 1} 樓 ${(t.kind === 'lab' ? ['收樣大廳', '蓄水機房', '種子庫', '野生動物監測室', '實驗室', '育苗室', '玻璃溫室'] : ['門廳與收件區', '住家', '共享廚房', '住家', '和潮城共用的客廳', '住家', '空中花園'])[i]}`, x, PT + i * TF, z, t.phi); }) }))];
 export const EXTRA = [toWorld(...(([x, z]) => [x, FLOOR[0], z])(inBay(8, 2.9, -6.6)))]; // 另一側的電梯口
 export function liftNear(p) { let best = null, m = 3.4; for (const l of LIFTS) l.stops.forEach((q, i) => { const d = Math.hypot(p.x - q.at[0], (p.y - q.at[1]) * 2, p.z - q.at[2]); if (d < m) { m = d; best = { lift: l, i }; } }); return best; }
