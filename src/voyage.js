@@ -1,5 +1,6 @@
 // 五百年後的交通。機器都向動物學：鯨風船順著風游，播種鳥拍翅膀撒種子。沒有螺旋槳，也沒有噴口
 import * as THREE from 'three';
+import { simplify, twin, setLod, fit } from './detail.js';
 import { B, V, PI, TAU, AIR, MAT, T, painterly, ink, clamp, ease, lerp, rnd, seed, pick } from './kit.js';
 import { height, parts, ridge, SPIRE } from './land.js';
 import { TOP, GAP, YAW, toWorld } from './plan.js';
@@ -57,7 +58,7 @@ export const sisterDock = (s) => frame(s.at[0], s.at[1], s.at[2], Math.atan2(HOM
 const land = (x, z) => { const R = Math.hypot(x, z + 110); return Math.max(height(x, z), R > 640 ? ridge(Math.atan2(z + 110, x), clamp((R - 640) / 620))[1] : -999); };
 const IN = [[204, 62, -215], [186, 54, -112], [104, 34, -70], [42, 17, -95]], OUT = [[-46, 16, -167], [-84, 28, -167]], AROUND = [[-126, 44, -200], [-128, 56, -272], [-90, 62, -326], [-25, 64, -352], [75, 66, -350]];
 const LEGS = [
-  [[...OUT, ...AROUND, [165, 64, -308], [206, 62, -222], [205, 66, -120], [190, 72, -10], [150, 80, 100], [80, 82, 168], [20, 72, 132], [19, 55, 54], [44, 32, -40], [40, 16, -93]]],
+  [[...OUT, ...AROUND, [165, 64, -308], [206, 62, -222], [205, 66, -120], [190, 72, -10], [173, 76, 100], [90, 84, 168], [70, 70, 153], [106, 61, 34], [115, 37, -48], [63, 20, -71]]],
   [[...OUT, [-128, 50, -214], [-150, 78, -310], [-120, 114, -460], [-30, 150, -640]], [[-134, 146, -628], [-60, 120, -510], [96, 86, -390], ...IN]], // 冰藏城
   [[...OUT, ...AROUND, [190, 72, -290], [330, 80, -120], [540, 66, 70], [680, 30, 165]], [[720, 44, -25], [540, 80, -80], [340, 84, -170], [214, 60, -140], [110, 36, -72], [42, 17, -95]]], // 潮城
   [[...OUT, ...AROUND, [200, 80, -390], [380, 130, -420]], [[330, 130, -560], [240, 90, -390], ...IN]], // 砂光城
@@ -81,7 +82,13 @@ function route(legs, D) {
 
 export function makeVoyage(scene) {
   MAT.whale = SKIN; MAT.whaleglow = LIT; const b = B(), { glass } = whale(b), docks = SISTERS.map(sisterDock), lines = LEGS.map((l, i) => route(l, docks[i - 1])), ways = lines.map((l) => l.curve), N = ways.length, C = V(SPIRE.x, 0, SPIRE.z), OFF = [0, 105, 195, 150], M = [], add = (g, m, o, ord) => { const x = new THREE.InstancedMesh(g, m, N); x.frustumCulled = false; x.raycast = () => {}; x.userData.skip = true; if (ord) x.renderOrder = ord; if (o) x.castShadow = true; scene.add(x); M.push(x); return x; };
-  for (const { geo, mat } of parts(b)) { add(geo, mat); if (mat === SKIN) { const l = add(geo, LINE, false, 1.5); l.userData.line = true; } } add(glass, GLASS, false, 6);
+  // 靠近的船畫完整的、描線；遠的船用併過的、不描線。編號要留著（游動的動作看編號），所以是兩組，不在那一組的縮成零
+  const NEAR = 130, soft = [];
+  for (const { geo, mat } of parts(b)) {
+    add(geo, mat).userData.near = true; if (mat === SKIN) { const l = add(geo, LINE, false, 1.5); l.userData.line = l.userData.near = true; }
+    simplify(geo); const far = add(twin(geo), mat); far.userData.far = true; soft.push(far);
+  }
+  add(glass, GLASS, false, 6);
   const now = ways.map(() => ({ s: 0, stop: -1, k: 0, u: 0, n: 0 })), hold = ways.map(() => 0), pos = V(), tan = V(), q4 = new THREE.Quaternion(), q = q4, e = new THREE.Euler(0, 0, 0, 'YXZ'), one = V(1, 1, 1), mats = ways.map(() => new THREE.Matrix4()), turn = ways.map(() => 0), yaws = ways.map(() => 0), gone = ways.map(() => false), NONE = new THREE.Matrix4().makeScale(0, 0, 0);
 
   // ---- 播種鳥 ----
@@ -108,7 +115,12 @@ export function makeVoyage(scene) {
         mats[i].compose(pos, q4.setFromEuler(e.set(-Math.asin(clamp(tan.y, -0.4, 0.4)) * 0.7 * (1 - hold[i]), y, turn[i] * (1 - hold[i] * 0.9))), one); });
       // 鏡頭剛好在別的船肚子裡時，那一艘先不畫，不然整個畫面是黑的
       if (cam) mats.forEach((k, i) => { bp.copy(cam).applyMatrix4(m.copy(k).invert()); gone[i] = i !== api.ridden && bp.y < DECK + 0.5 && Math.hypot(bp.x / 7.4, (bp.y - DECK) / 7.6, (bp.z + 3) / 31) < 1; }); // 甲板以上是透明罩，留著看
-      for (const x of M) { mats.forEach((k, i) => x.setMatrixAt(i, gone[i] ? NONE : k)); x.instanceMatrix.needsUpdate = true; }
+      const away = mats.map((k) => (cam ? Math.hypot(k.elements[12] - cam.x, k.elements[13] - cam.y, k.elements[14] - cam.z) : 0)), lod = Math.min(3, fit(Math.max(Math.min(...away.filter((d) => d > NEAR), 1e4) - 30, 1))); /* 再簡化，眼睛和窗框會破掉 */
+      for (const x of soft) if (x.userData.l !== lod) setLod(x.geometry, (x.userData.l = lod));
+      for (const x of M) {
+        const { near, far } = x.userData; let some = false; mats.forEach((k, i) => { const on = !gone[i] && (near ? away[i] <= NEAR : far ? away[i] > NEAR : true); some ||= on; x.setMatrixAt(i, on ? k : NONE); });
+        x.visible = some; x.instanceMatrix.needsUpdate = true;
+      }
       const home = ease((AIR.night.value - 0.45) / 0.4); for (let i = 0; i < n; i++) { birdAt(i, t, bp); birdAt(i, t + 0.4, bq).sub(bp); let y = Math.atan2(bq.x, bq.z), p = -Math.asin(clamp(bq.y / Math.max(bq.length(), 1e-3), -0.6, 0.6)); if (home > 0) { bp.lerp(perch[i][0], home); if (home > 0.98) { y = perch[i][1] - 0.293; p = -0.12; } } m.compose(bp, q.setFromEuler(e.set(p, y, home > 0.9 ? 0 : Math.sin(t * 0.7 + i) * 0.18)), bs.setScalar(cam ? 1.5 * ease(clamp((bp.distanceTo(cam) - api.shy) / 2.5)) : 1.5)); /* 太靠近鏡頭的讓開，不擋畫面 */ birds.setMatrixAt(i, m); }
       birds.instanceMatrix.needsUpdate = true; if (home < 0.1 && (drip += dt) > 0.07) { drip = 0; const i = Math.floor(Math.random() * n); birdAt(i, t, bp); if (bp.distanceTo(C) > 118) { bp.toArray(sp, next * 3); sb[next] = t; next = (next + 1) % SN; sg.attributes.position.needsUpdate = sg.attributes.b.needsUpdate = true; } }
     } };

@@ -105,7 +105,7 @@ export function spiral(b, x, y, z, rise, { R = 2.1, n = 15, a0 = 0 } = {}) {
   for (const [r, w, k, c] of [[0.3, 0.07, 0, SAP[1]], [0.19, 0.24, 1, SAP[0]], [0.15, 0.27, 2.6, '#8f9f5c']]) limb(b, Array.from({ length: 9 }, (_, i) => at(w, a0 + k + (i / 8) * TAU, (i / 8) * rise)), r, r, c, { seg: 18, tube: 7 });
   for (let i = 0; i < n; i++) {
     const a = a0 + ((i + 0.5) / n) * TAU, h = ((i + 1) / n) * rise, c = [LEAF[1], '#9fc25e', '#83b04c'][i % 3];
-    b.line(0.5); sheet(b, (u, v) => { const q = u * 2 - 1, half = (0.16 + 0.44 * v) * (v > 0.99 ? 0.55 : 1), r = lerp(0.26, R, v); const [px, , pz] = at(r, a, 0); return [px - q * half * cos(a), y + h + 0.03 * q * q, pz + q * half * sin(a)]; }, 4, 5, c, 0.07);
+    b.line(0.5); sheet(b, (u, v) => { const q = 1 - u * 2, half = (0.16 + 0.44 * v) * (v > 0.99 ? 0.55 : 1), r = lerp(0.26, R, v); /* q 要由大到小，正面才朝上 */ const [px, , pz] = at(r, a, 0); return [px - q * half * cos(a), y + h + 0.03 * q * q, pz + q * half * sin(a)]; }, 4, 5, c, 0.018);
     limb(b.line(0), [at(0.2, a, h - 0.42), at(0.9, a, h - 0.2), at(R * 0.86, a, h - 0.07)], 0.09, 0.03, SAP[1], { seg: 4, tube: 4 });
     if (i % 2) b.line(0.3).tube([at(R - 0.06, a, h), at(R + 0.03, a + 0.05, h + 0.55), at(R - 0.02, a, h + 1.0)], 0.028, '#7f9f56', { seg: 4, tube: 4 });
   }

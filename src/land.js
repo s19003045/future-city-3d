@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { B, V, PI, TAU, AIR, MAT, clamp, lerp, ease, rnd, pick, seed, soft } from './kit.js';
 import { merge } from './detail.js';
+import { offTrail } from './trail.js';
 
 const h2 = (x, z) => { const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v); };
 export const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = ease(x - i), v = ease(z - j); return lerp(lerp(h2(i, j), h2(i + 1, j), u), lerp(h2(i, j + 1), h2(i + 1, j + 1), u), v); };
@@ -60,13 +61,13 @@ function plant(scene, geoms, want, cell, place, twin) { // twin：這種樹走�
 }
 // 一棵樹依材質拆成幾份幾何（樹幹、葉子）
 const parts = (b) => { const bins = new Map(); for (const g of b.parts) (bins.get(g.userData.mt) ?? bins.set(g.userData.mt, []).get(g.userData.mt)).push(g); b.parts = []; return [...bins].map(([mt, l]) => ({ geo: merge(l), mat: MAT[mt] })); };
-export { plant, parts, puff };
+export { plant, parts, puff, fbm };
 
 function forest(scene) {
   seed(77); const G = [conifer(7.5, '#2f6b3c'), conifer(6, '#3f7d3c'), round('#5f9a38', '#8ab441'), round('#7fa83a', '#b4b83e'), giant(), farFir('#2f6b3c'), farFir('#3f7d3c'), farRound('#5f9a38', '#8ab441'), farRound('#7fa83a', '#b4b83e')].map(parts);
   const nearVine = VINE.pts; const free = (x, z, pad) => Math.hypot(x - SPIRE.x, z - SPIRE.z) > 57 && nearVine.every((p) => Math.hypot(x - p.x, z - p.z) > 8) && FLAT.every(([a, b, r]) => Math.hypot(x - a, z - b) > r + pad);
   return plant(scene, G, 15500, 74, (i) => {
-    const far = i > 8000, R = far ? rnd(220, 640) : 24 + 300 * Math.sqrt(rnd()), a = rnd(TAU), x = Math.cos(a) * R * (far ? 1 : 0.95), z = -110 + Math.sin(a) * R; if (!free(x, z, 3)) return null; const near = Math.hypot(x, z); if (near < 13 || (near < 46 && x > -7 && z < 6 && x < 34)) return null; /* 岩台前面留空，才看得到山谷 */ const [d, s] = river(x, z); if (d < wide(s) + 5) return null; if (far && dry(x, z) > 0.25) return null; const y = height(x, z), sl = Math.hypot(height(x + 1.5, z) - y, height(x, z + 1.5) - y) / 1.5; if (sl > (near < 90 && z > 2 ? 1.7 : 1.05)) return null; const wood = fbm(x * 0.013 + 3, z * 0.013); if (wood < (near < 70 && z > 2 ? 0.2 : d < 60 ? 0.52 : 0.4)) return null;
+    const far = i > 8000, R = far ? rnd(220, 640) : 24 + 300 * Math.sqrt(rnd()), a = rnd(TAU), x = Math.cos(a) * R * (far ? 1 : 0.95), z = -110 + Math.sin(a) * R; if (!free(x, z, 3) || (far && !offTrail(x, z))) return null; const near = Math.hypot(x, z); if (near < 13 || (near < 46 && x > -7 && z < 6 && x < 34)) return null; /* 岩台前面留空，才看得到山谷 */ const [d, s] = river(x, z); if (d < wide(s) + 5) return null; if (far && dry(x, z) > 0.25) return null; const y = height(x, z), sl = Math.hypot(height(x + 1.5, z) - y, height(x, z + 1.5) - y) / 1.5; if (sl > (near < 90 && z > 2 ? 1.7 : 1.05)) return null; const wood = fbm(x * 0.013 + 3, z * 0.013); if (wood < (near < 70 && z > 2 ? 0.2 : d < 60 ? 0.52 : 0.4)) return null;
     const leafy = noise(x * 0.03, z * 0.03) > 0.6 || d < 46, dt = Math.hypot(x - SPIRE.x, z - SPIRE.z), big = !far && near > 40 && dt > 95 && [172, 215, 238, 330].every((q) => Math.abs(dt - q) > 26) && rnd() < 0.02, kind = leafy ? (rnd() < 0.7 ? 2 : 3) : rnd() < 0.62 ? 0 : 1; return { x, y: y - 0.25, z, r: rnd(TAU), k: big ? 4 : near < 95 ? kind : kind + 5, s: big ? rnd(0.8, 1.35) : rnd(0.72, 1.45) * (far ? 1.35 : 1), h: rnd(0.9, 1.25), v: rnd(0.82, 1.12), hue: rnd(0.14, 0.32) };
   }, (k) => (k > 4 ? k - 5 : undefined));
 }

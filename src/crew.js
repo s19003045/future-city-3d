@@ -88,6 +88,12 @@ export const ACT = {
   // 走路：手腳前後擺
   walk(f, t) { const w = t * 6.2 + f.phase, a = sin(w); f.hy = (HIP - 0.018) * f.s; f.body(f.hy + Math.abs(cos(w)) * 0.012, { lean: 0.06, twist: a * 0.1, yaw: -a * 0.06 }); for (const [k, s] of [['L', 1], ['R', -1]]) { const u = sin(w + (s > 0 ? 0 : PI)), h = Math.max(0, cos(w + (s > 0 ? 0 : PI))); f.foot(k, s * 0.07 * f.s, h * 0.06 * f.s, u * 0.15 * f.s, { toe: h * 0.5 }); f.fingers(k, 'relax'); f.hand(k, s * 0.2 * f.s, 0.48 * f.s, -u * 0.15 * f.s + 0.03); } f.look(0.02, sin(t * 0.3 + f.phase) * 0.3); },
   sit(f, t) { const h = f.seat ?? 0.33, b = sin(t * 1.4 + f.phase); f.hy = h + SEAT * f.s; f.body(f.hy, { lean: 0.06 + b * 0.012, z: -0.02 }); f.legs(-1.42, 1.36, 0.06); const g = f.chat ? Math.max(0, sin(t * 0.7 + f.phase)) : 0; f.fingers('L', 'relax'); f.fingers('R', g > 0.4 ? 'open' : 'relax'); f.hand('L', 0.1 * f.s, h + 0.17 * f.s, 0.17 * f.s); f.hand('R', lerp(-0.1, -0.2, g) * f.s, h + lerp(0.17, 0.42, g) * f.s + sin(t * 5) * 0.02 * g, lerp(0.17, 0.24, g) * f.s, { flare: 0.7 }); f.look(0.05 + b * 0.02, (f.toward ?? 0) + sin(t * 0.43 + f.phase) * 0.18); f.face.open = f.chat && g > 0.4 ? 0.3 + 0.4 * Math.abs(sin(t * 8)) : 0; f.face.happy = sin(t * 0.33 + f.phase) > 0.75 ? 1 : 0; },
+  // 坐著，兩手捧著一樣東西低頭看
+  cup(f, t) {
+    ACT.sit(f, t); const h = f.seat ?? 0.33, y = h + (0.27 + sin(t * 1.2) * 0.006) * f.s;
+    f.body(f.hy, { lean: 0.13, z: -0.02 }); for (const [k, s] of [['L', 1], ['R', -1]]) { f.fingers(k, 'open'); f.hand(k, s * 0.1 * f.s, y, 0.235 * f.s, { flare: 0.9 }); f.aim(k, [-s * 0.55, 0.15, 1], 0.6 * s); }
+    f.look(0.3, 0); f.face.happy = 1; f.face.open = 0;
+  },
   eat(f, t) { ACT.sit(f, t); const u = ease((sin(t * 0.9 + f.phase) + 0.1) / 0.5); f.fingers('R', 'grip'); f.hand('R', lerp(-0.12, -0.05, u) * f.s, lerp(0.62, 0.82, u) * f.s, lerp(0.3, 0.2, u) * f.s, { flare: 0.7 }); f.face.open = u > 0.85 ? 0.7 : 0; },
   // 兩手在桌面上操作
   type(f, t) { stand(f, t); for (const [k, s] of [['L', 1], ['R', -1]]) { f.fingers(k, 'open'); f.hand(k, s * (0.1 + sin(t * 1.7 + s) * 0.03) * f.s, (0.62 + Math.max(0, sin(t * 5.5 + s * 1.5)) * 0.018) * f.s, 0.27 * f.s, { flare: 0.8 }); f.aim(k, [0, -0.35, 1], 1.2); } f.look(0.12, sin(t * 0.6 + f.phase) * 0.3); },
@@ -99,6 +105,8 @@ export const ACT = {
   valve(f, t) { stand(f, t); const a = sin(t * 0.8) * 0.9; f.body(f.hy, { lean: 0.1, side: sin(t * 0.8) * 0.05 }); f.fingers('L', 'grip'); f.fingers('R', 'grip'); f.hand('L', cos(a) * 0.15 * f.s, (0.86 + sin(a) * 0.14) * f.s, 0.27 * f.s, { flare: 1 }); f.hand('R', -cos(a) * 0.15 * f.s, (0.86 - sin(a) * 0.14) * f.s, 0.27 * f.s, { flare: 1 }); f.look(-0.08, 0); },
   // 指揮：兩隻手引導
   guide(f, t) { stand(f, t); const u = sin(t * 1.6); f.fingers('L', 'open'); f.fingers('R', 'open'); f.hand('L', (0.3 + u * 0.05) * f.s, (0.98 + u * 0.06) * f.s, 0.12 * f.s, { flare: 1 }); f.hand('R', -(0.3 + u * 0.05) * f.s, (0.98 + u * 0.06) * f.s, 0.12 * f.s, { flare: 1 }); f.aim('L', [0.3, 1, 0], 0); f.aim('R', [-0.3, 1, 0], 0); f.look(-0.3, sin(t * 0.5) * 0.3); },
+  // 好久不見：兩隻手抱過去，頭靠在一起，輕輕搖
+  hug(f, t) { stand(f, t); const u = sin(t * 0.9) * 0.03; f.body(f.hy, { lean: 0.13, side: u }); f.fingers('L', 'open'); f.fingers('R', 'open'); f.hand('L', 0.07 * f.s, 0.79 * f.s, 0.36 * f.s, { flare: 0.9 }); f.hand('R', -0.1 * f.s, 0.69 * f.s, 0.35 * f.s, { flare: 0.9 }); f.look(0.12, 0.34); f.face.happy = 1; },
   lean(f, t) { stand(f, t); f.fingers('L', 'grip'); f.fingers('R', 'grip'); f.hand('L', 0.14 * f.s, 0.66, 0.3, { flare: 0.9 }); f.hand('R', -0.14 * f.s, 0.66, 0.3, { flare: 0.9 }); f.look(0.05 + sin(t * 0.5) * 0.05, 0.2 + sin(t * 0.33) * 0.25); },
 };
 // 點到誰，誰就抬頭跟你揮手

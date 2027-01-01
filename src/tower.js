@@ -6,7 +6,8 @@ import { TOWERS, TR, TF, TBASE, PLINTH, RT, SHAFT, SOLID } from './plan.js';
 import { Field, place } from './skin.js';
 import * as P from './props.js';
 import * as N from './nest.js';
-import { treeTower, budTower, dewTower } from './grown.js';
+import { later } from './later.js';
+import { treeTower, budTower, dewTower, limb } from './grown.js';
 
 const { CREAM, PALE, GREY, IRON, ORANGE, WOOD, OAK, STEEL, CYAN, AMBER, BLUE } = P, H = PI / 2, { sin, cos } = Math;
 
@@ -14,10 +15,12 @@ const { CREAM, PALE, GREY, IRON, ORANGE, WOOD, OAK, STEEL, CYAN, AMBER, BLUE } =
 const half = (b, R, y, c, th = 0.28) => { const S = new THREE.Shape(); S.moveTo(-R, 0); S.absarc(0, 0, R, PI, 0, true); S.closePath(); b.line(0).add(new THREE.ExtrudeGeometry(S, { depth: th, bevelEnabled: false, curveSegments: 20 }), c, 0, y, 0.18, { rx: H }); }; // 半圓形的樓板
 const back = (b, R, y, c) => { b.line(0.6).box(R * 2 - 0.1, TF - 0.28, 0.16, c, 0, y, 0.22).line(0).box(R * 2 - 0.2, 0.16, 0.05, dark(c, 0.8), 0, y, 0.32); };
 function shaft(b, floors, R) { // 電梯井、折返樓梯、管線
-  const [x0, x1] = SHAFT, xm = (x0 + x1) / 2, h = floors * TF; b.use('room').line(0.5); for (const x of [x0, x1]) for (const z of [0.4, 1.6]) b.box(0.09, h, 0.09, STEEL, x, 0, z); for (let i = 0; i < floors; i++) { const y = i * TF; for (const x of [x0, x1]) b.box(0.07, 0.07, 1.2, STEEL, x, y + 2.75, 1); b.box(1.2, 0.07, 0.07, STEEL, xm, y + 2.75, 1.6); const w = Math.sqrt(Math.max(0, (R[i] - 0.45) ** 2 - 1.8 ** 2)), xe = Math.min(4.15, w); if (i < floors - 1) { P.flight(b, 2.35, xe - 0.5, y, y + TF / 2, 1.45, 0.75, WOOD, 6); b.line(0.5).box(0.6, 0.12, 1.5, WOOD, xe - 0.25, y + TF / 2 - 0.12, 1.1); P.flight(b, xe - 0.5, 2.35, y + TF / 2, y + TF, 0.68, 0.7, WOOD, 6); } }
-  b.use('glow').line(0); for (const x of [x0 + 0.03, x1 - 0.03]) b.box(0.05, h - 0.3, 0.05, CYAN, x, 0.1, 1.58); b.use('room').line(0.8).box(0.98, 2.1, 0.95, PALE, xm, TF * 2 + 0.05, 1.0, { r: 0.1 }).box(0.7, 1.5, 0.98, '#a8dcf4', xm, TF * 2 + 0.35, 1.0, { r: 0.05 }).line(0.3).box(0.05, h - TF * 2 - 2.2, 0.05, IRON, xm, TF * 2 + 2.15, 1); b.use('dome').line(0).box(1.16, h - 0.1, 0.02, '#a8ecff', xm, 0, 1.62).use('room');
+  const [x0, x1] = SHAFT, xm = (x0 + x1) / 2, h = floors * TF, r = 0.6; b.use('room').line(0.5);
+  for (let k = 0; k < 4; k++) limb(b.line(0.6), Array.from({ length: floors * 3 + 1 }, (_, i) => { const a = (k / 4) * TAU + 0.5 + (i / 3) * H; return [xm + sin(a) * (r + 0.05), (i / 3) * TF, 1 + cos(a) * (r + 0.05)]; }), 0.085, 0.06, k % 2 ? '#8fb45e' : '#c99a62', { seg: floors * 9, tube: 5 });
+  for (let i = 0; i < floors; i++) { const y = i * TF; N.arch(b, xm, y, 1.62, 1.0, 2.5, '#b9844e', 0.07); const w = Math.sqrt(Math.max(0, (R[i] - 0.45) ** 2 - 1.8 ** 2)), xe = Math.min(4.15, w); if (i < floors - 1) { P.flight(b, 2.35, xe - 0.5, y, y + TF / 2, 1.45, 0.75, WOOD, 6); P.pod(b.line(0.5), xe - 0.25, y + TF / 2 - 0.14, 1.1, 0.72, 0.14, 1.6, '#9fc25e', { n: 3.4, seg: 16 }); limb(b.line(0.4), [[xe - 0.1, y + TF / 2 - 0.1, 1.0], [xe + 0.05, y + TF / 2 - 0.9, 0.7], [xe - 0.1, y, 0.5]], 0.09, 0.12, '#9a7048', { seg: 6, tube: 6 }); P.flight(b, xe - 0.5, 2.35, y + TF / 2, y + TF, 0.68, 0.7, WOOD, 6); } }
+  b.use('glow').line(0).ring(r - 0.06, 0.035, '#8fffe0', xm, 0.06, 1, { rx: H, seg: 22, tube: 4 }).use('room'); P.pod(b.line(0.8), xm, TF * 2 + 0.05, 1, 0.98, 2.2, 0.98, '#f4e6c8', { n: 2.7, seg: 18 }); P.pod(b.line(0.4), xm, TF * 2 + 0.55, 1.06, 0.72, 1.3, 0.98, '#a8dcf4', { n: 2.7, seg: 16 }); limb(b.line(0.3), [[xm, TF * 2 + 2.2, 1], [xm + 0.03, TF * 2.9, 1], [xm, h, 1]], 0.05, 0.03, '#7f9f56', { seg: 10, tube: 5 }); b.use('dome').line(0).cyl(r, r, h - 0.1, '#a8ecff', xm, 0, 1, { seg: 20, open: true }).use('room');
 }
-const plate = (b, k, i, L) => { SOLID[`${k}${i}`] = L; void b; };
+const SHUT = {}, plate = (b, k, i, L) => { SHUT[`${k}${i}`] = L; void b; };
 function homeIn() {
   seed(303); const b = B(), R = TR.home, C = ['#ead9bd', '#e4d2ba', '#f0dcb4', '#d8dccb', '#eed6bc', '#d5dde0', '#dfe8cf']; b.use('room');
   for (let i = 0; i < 7; i++) {
@@ -59,12 +62,12 @@ function labIn() {
   y = TF; // 蓄水機房：水從這裡打上去
   P.tank(b, -3.7, y, 1.6, 2.4, 2.2, 1.5); P.pump(b, -1.35, y, 1.5, 0.82); b.line(0.6); P.pipe(b, P.bend([[-2.5, y + 0.6, 1.6], [-1.95, y + 0.6, 1.5]], 0.1), 0.13, CYAN, 'flow', 6); b.use('room'); P.wheel(b, -2.2, y + 1.25, 1.55, 0.26); P.drum(b, -2.6, y, 3.6, 0.6, 1.5); plate(b, 'lab', 1, [[-5, -2.35, 0, 2.5], [-2.35, -0.3, 0.8, 2.1], [-3.25, -1.95, 2.95, 4.25]]);
   const X = 0.62, Z = 0.56, up = [[-1.22, y + 1.5, 1.5], [-1.22, y + 2.3, 1.5], [X, y + 2.3, 1.2], [X, y + 2.9, Z], [X, 6 * TF + 3.1, Z], [X, 6 * TF + 3.7, Z + 0.4]]; P.pipe(b, P.bend(up, 0.35), 0.15, CYAN, 'flow', 90); b.use('room'); for (let i = 2; i < 7; i++) P.flange(b, X, i * TF, Z, 0.17); P.wheel(b, X, 3 * TF + 1.6, Z + 0.25, 0.22);
-  y = 2 * TF; // 種子庫：一格一格的抽屜，冷藏
-  b.line(0.8).box(4.2, 2.7, 0.55, '#d4dfe4', -2.4, y, 0.62, { r: 0.05 }).line(0); for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = -4.3 + i * 0.475, h = y + 0.14 + j * 0.51; b.box(0.42, 0.44, 0.03, (i + j) % 4 ? '#eef4f6' : '#bfe0ea', x, h, 0.9).box(0.14, 0.05, 0.03, GREY, x, h + 0.12, 0.92).box(0.2, 0.09, 0.02, P.LEAF[(i * 3 + j) % 4], x, h + 0.28, 0.92); } b.use('glow').box(4.1, 0.05, 0.05, CYAN, -2.4, y + 2.72, 0.9).use('room'); P.table(b, -2.2, y, 3.2, 0.75); P.flasks(b, -2.2, y + 0.92, 3.1, 5, 0.22); for (const [x, z] of [[-4.0, 2.4], [-0.6, 4.2]]) b.line(0.7).cyl(0.42, 0.42, 1.5, '#e8f2f4', x, y, z, { seg: 16 }).cyl(0.44, 0.44, 0.3, '#58b8d8', x, y + 1.5, z, { seg: 16 }); plate(b, 'lab', 2, [[-5, -0.3, 0, 1.2], [-2.95, -1.45, 2.45, 3.95], [-4.5, -3.5, 1.9, 2.9], [-1.05, -0.15, 3.75, 4.65]]);
+  y = 2 * TF; // 種子庫：一面蜂巢，一格一顆種子
+  P.comb(b, -2.4, y, 0.62, 9, 6); P.table(b, -2.2, y, 3.2, 0.75); P.flasks(b, -2.2, y + 0.92, 3.1, 5, 0.22); for (const [x, z] of [[-4.0, 2.4], [-0.6, 4.2]]) P.drum(b, x, y, z, 0.42, 1.5, '#8fd8e0'); plate(b, 'lab', 2, [[-5, -0.3, 0, 1.2], [-2.95, -1.45, 2.45, 3.95], [-4.5, -3.5, 1.9, 2.9], [-1.05, -0.15, 3.75, 4.65]]);
   y = 3 * TF; // 野生動物監測室
   [-3.6, -2.25, -0.9].forEach((x, i) => { P.screen(b, x, y + 1.35, 0.42, 1.25, 1.05, 0, ['#14493c', '#17456a', '#4a3a24'][i], 9); beast(b, x, y + 1.72, 0.5, i); b.use('room'); }); P.desk(b, -2.25, y, 1.25, 3.6, 0, 0.8, PALE); for (let i = 0; i < 9; i++) b.line(0).box(0.24, 0.04, 0.16, ['#8ac04a', '#f0a83a', '#8fc8e8'][i % 3], -3.7 + i * 0.36, y + 0.97, 1.3); P.chair(b, -3.0, y, 2.2, PI, '#7fb89a'); P.chair(b, -1.4, y, 2.2, PI, '#7fb89a'); P.pot(b, -3.8, y, 3, 0.7); plate(b, 'lab', 3, [[-4.1, -0.4, 0, 1.7]]);
   y = 4 * TF; // 實驗室
-  P.counter(b, -2.4, y, 0.8, 3.6, 0, '#e8ecee'); P.flasks(b, -3.2, y + 0.98, 0.75, 5); P.scope(b, -1.6, y + 0.98, 0.8, 1); P.screen(b, -0.8, y + 1.05, 0.55, 0.7, 0.5); b.use('room'); P.counter(b, -2.3, y, 2.9, 2.4, 0, '#e8ecee'); P.scope(b, -2.9, y + 0.98, 2.9, 1); P.flasks(b, -1.8, y + 0.98, 2.9, 4); b.line(0.5).box(3.2, 0.5, 0.35, PALE, -2.4, y + 1.95, 0.5, { r: 0.04 }); plate(b, 'lab', 4, [[-4.4, -0.5, 0, 1.3], [-3.6, -1, 2.4, 3.4]]);
+  P.counter(b, -2.4, y, 0.8, 3.6, 0, '#e8ecee'); P.flasks(b, -3.2, y + 0.98, 0.75, 5); P.scope(b, -1.6, y + 0.98, 0.8, 1); P.screen(b, -0.8, y + 1.05, 0.55, 0.7, 0.5); b.use('room'); P.counter(b, -2.3, y, 2.9, 2.4, 0, '#e8ecee'); P.scope(b, -2.9, y + 0.98, 2.9, 1); P.flasks(b, -1.8, y + 0.98, 2.9, 4); P.cupboard(b, -2.4, y + 1.95, 0.55, 3.2, 0.5); plate(b, 'lab', 4, [[-4.4, -0.5, 0, 1.3], [-3.6, -1, 2.4, 3.4]]);
   y = 5 * TF; // 育苗室
   P.rack(b, -2.9, y, 0.75, 2.0, 4); P.rack(b, -0.95, y, 0.75, 1.5, 4); P.rack(b, -2.2, y, 2.7, 1.9, 3, 0.25, '#ffe0a8'); plate(b, 'lab', 5, [[-4, -0.1, 0, 1.15], [-3.2, -1.2, 2.2, 3.2]]);
   y = 6 * TF; // 玻璃溫室：水從管子滴下來
@@ -73,8 +76,8 @@ function labIn() {
 
 export function makeTowers(scene) {
   const y = TBASE + PLINTH, m = (t) => place(sin(t.phi) * RT, y, cos(t.phi) * RT, t.phi), F = {}, out = {};
-  for (const [k, inn] of [['home', homeIn], ['lab', labIn]]) { const L = TOWERS.filter((t) => t.kind === k); F[k] = { L, inn: new Field(scene, inn(), L.map(m), { near: 30 }) }; }
+  for (const [k, inn] of [['home', homeIn], ['lab', labIn]]) { const L = TOWERS.filter((t) => t.kind === k); const f = later(() => new Field(scene, inn(), L.map(m), { near: 30 })); F[k] = { L, inn: f }; for (let i = 0; i < 7; i++) Object.defineProperty(SOLID, `${k}${i}`, { enumerable: true, configurable: true, get: () => { f(); return SHUT[`${k}${i}`]; } }); }
   for (const [k, make] of [['tree', treeTower], ['bud', budTower], ['dew', dewTower]]) out[k] = new Field(scene, make(), TOWERS.filter((t) => t.form === k).map(m), { near: 36, cast: true });
-  return { F, out, room: null, update() {}, show(cam, want, hide, far) { for (const k in out) out[k].update(cam, hide ? () => false : null, far); for (const k in F) F[k].inn.update(cam, (i) => !!want?.(F[k].L[i])); } };
+  return { F, out, room: null, update() {}, show(cam, want, hide, far) { for (const k in out) out[k].update(cam, hide ? () => false : null, far); for (const k in F) { const on = (i) => !!want?.(F[k].L[i]); if (F[k].inn.done() || F[k].L.some((_, i) => on(i))) F[k].inn().update(cam, on); } } };
 }
 void V; void lerp; void AMBER;

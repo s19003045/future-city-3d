@@ -8,6 +8,7 @@ export const YAW = Math.atan2(2 - SPIRE.x, 4 - SPIRE.z), S = 1.7, BAY = TAU / 16
 export const MID = { R: 48, w: 14, h: 13, y: 46 }, TOP = { R: 50, w: 9, h: 4.2, y: 91 }, LOW = { R: 43, w: 9, h: 3.6, y: 18 };
 export const FH = 4.4, FLOOR = [0, 1, 2, 3, 4].map((i) => MID.y + 6.6 - i * FH), FNAME = ['餐廳與廚房', '實驗室與育苗', '濕地', '水處理', '露珠車站']; // 由上往下
 export const ROOM = { r: 53, back: 48.5, front: 57.5, hall: 38.6 }; // 房間中心、後牆、窗邊、走道內側
+export const HOLE = [-3.2, 1.9, 2.3]; // 樓梯井：中心 x、z，半徑
 export const LOWGAP = 0.95, GAP = { a: 1.03, half: 0.25 }; // 下層環前面的開口、上層環還沒接上的缺口
 export const DECK = [{ y: 0.5, r: 35 }, { y: 10.4, r: 17 }, { y: 27.4, r: 11 }]; // 主塔：工地地面、核心平台、花園平台
 
@@ -34,7 +35,7 @@ export const toWorld = (x, y, z) => [SPIRE.x + x * c + z * s, SPIRE.y + y, SPIRE
 export const bayAt = (phi) => ((Math.round(phi / BAY) % 16) + 16) % 16;
 // 某一格房間裡的點 → 城市座標（x 沿著環，z 往外）
 export const inBay = (i, x, z) => { const p = i * BAY, r = ROOM.r + z; return [Math.sin(p) * r + Math.cos(p) * x, Math.cos(p) * r - Math.sin(p) * x]; };
-const toBay = (i, x, z) => { const p = i * BAY; return [x * Math.cos(p) - z * Math.sin(p), x * Math.sin(p) + z * Math.cos(p) - ROOM.r]; };
+export const toBay = (i, x, z) => { const p = i * BAY; return [x * Math.cos(p) - z * Math.sin(p), x * Math.sin(p) + z * Math.cos(p) - ROOM.r]; };
 export const inTower = (t, x, z) => { const p = t.phi, r = RT + z; return [Math.sin(p) * r + Math.cos(p) * x, Math.cos(p) * r - Math.sin(p) * x]; };
 export const toTower = (t, x, z) => [x * Math.cos(t.phi) - z * Math.sin(t.phi), x * Math.sin(t.phi) + z * Math.cos(t.phi) - RT];
 const PT = TBASE + PLINTH; // 塔樓一樓地板

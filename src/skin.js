@@ -53,13 +53,15 @@ export const CITY = new THREE.Matrix4().makeRotationY(YAW).setPosition(SPIRE.x, 
 // 城市座標裡的一個位置和方向 → 放模組用的矩陣
 export const place = (x, y, z, ry = 0, s = 1) => CITY.clone().multiply(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), ry), V(s, s, s)));
 
+// 交給顯示卡以後，記憶體裡的那一份就不用留（顯示卡斷線時整頁會重新載入，見 main.js）
+const drop = function () { this.array = null; }, spare = (g) => { for (const a of [g.index, ...Object.values(g.attributes)]) if (!a.isInterleavedBufferAttribute) a.onUpload(drop); };
 // 同一個模組放很多份：靠近的那幾份畫得完整，遠的用簡化過的，看不到的不畫
 export class Field {
   constructor(scene, b, list, { near = 34, cast = false, most = 4 } = {}) {
     const bins = new Map(); for (const g of b.parts) { const k = `${g.userData.mt}|${g.userData.ol > 0 && !NOINK.has(g.userData.mt) ? 1 : 0}`; (bins.get(k) ?? bins.set(k, []).get(k)).push(g); } b.parts = [];
     this.list = list; this.near = near; this.most = most; this.key = ''; this.tris = 0; this.sets = [[], [], [], []]; // 貼近、近、中、遠：各自選精細度，旁邊那幾座才不會跟著眼前這座一起畫到最細
     const box = new THREE.Box3();
-    for (const [k, L] of bins) { const [mt, ol] = k.split('|'), g = merge(L); L.forEach((x) => x.dispose()); simplify(g); g.computeBoundingBox(); g.computeBoundingSphere(); box.union(g.boundingBox); this.tris += g.userData.lods[0][1] / 3;
+    for (const [k, L] of bins) { const [mt, ol] = k.split('|'), g = merge(L); L.forEach((x) => x.dispose()); simplify(g); g.computeBoundingBox(); g.computeBoundingSphere(); box.union(g.boundingBox); spare(g); this.tris += g.userData.lods[0][1] / 3;
       for (const S of this.sets) { const x = twin(g), m = new THREE.InstancedMesh(x, MAT[mt], list.length); m.userData.skip = true; m.userData.inner = mt === 'room'; m.userData.soft = /leaf|green/.test(mt) ? 6 : mt === 'tshell' ? 5 : this.most; m.count = 0; m.visible = false; m.raycast = () => {}; m.castShadow = m.userData.cast = cast && !NOINK.has(mt); m.receiveShadow = !NOINK.has(mt); if (m.castShadow) { shadowLod(m, 3); const a = m.onBeforeShadow, z = m.onAfterShadow; /* 畫面外的那幾份不畫，但影子可能落進畫面，所以影子照樣算全部 */ m.onBeforeShadow = (...x) => { a(...x); m.count = m.userData.all; }; m.onAfterShadow = (...x) => { z(...x); m.count = m.userData.seen; }; } if (mt === 'dome') m.renderOrder = 4; scene.add(m); S.push(m); if (ol === '1') { const o = new THREE.InstancedMesh(twin(g), INKS[mt] ?? ink, list.length); o.userData = { skip: true, line: true, soft: m.userData.soft }; o.renderOrder = 1.5; o.count = 0; o.visible = false; o.raycast = () => {}; o.instanceMatrix = m.instanceMatrix; scene.add(o); S.push(o); o.userData.of = m; } } }
     const sp = box.getBoundingSphere(new THREE.Sphere()); this.ball = new THREE.Sphere(); this.rad = this.ball.radius = sp.radius; this.at = list.map((m) => sp.center.clone().applyMatrix4(m));
   }

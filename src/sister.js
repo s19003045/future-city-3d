@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { B, V, PI, TAU, AIR, clamp, ease, lerp, rnd, seed, pick, dark } from './kit.js';
 import { MAT } from './kit.js';
 import { SEA, ridge } from './land.js';
+import { later, mute } from './later.js';
 import { ice, tide, sand, boat, dunes, SNOWY, snowRim } from './afar.js';
 import { addAfar, fromAfar } from './plan.js';
 import { makeCrowd, along } from './mini.js';
@@ -54,13 +55,13 @@ function townsfolk(scene, G, { walks, wait, boats, ground }, id) {
         f.s = f.small || f.v % 5 === 3 ? 0.72 : 1.05; G.localToWorld(p); f.x = p.x; f.y = p.y; f.z = p.z; f.yaw += G.rotation.y; f.lamp = AIR.night.value > 0.5 && f.v % 2 ? 1 : 0;
       }
       fleet?.forEach((m, i) => { const a = t * 0.02 * (i % 2 ? 1 : -1) + i * 0.9, r = 66 + (i % 3) * 32; m.position.set(Math.sin(a) * r, 0.3 + Math.sin(t * 1.1 + i) * 0.25, Math.cos(a) * r); m.rotation.set(Math.sin(t * 0.9 + i) * 0.05, a + (i % 2 ? PI / 2 : -PI / 2), Math.sin(t * 1.3 + i * 2) * 0.07); }); }
-    if (id === 'ice' && aurora.k > 0.55) for (const f of list) if (!(f.hey > 0) && !f.path) f.wave = -0.75 - 0.2 * Math.sin(t * 2 + f.v); /* 極光亮的時候，大家把手舉起來 */ crowd.update(cam, at, dt); void side; } }; return S;
+    if ((id === 'ice' && aurora.k > 0.55) || S.joy) for (const f of list) if (!(f.hey > 0) && !f.path) f.wave = -0.75 - 0.2 * Math.sin(t * 2 + f.v); /* 極光亮的時候、那座城的固定時刻，大家把手舉起來 */ crowd.update(cam, at, dt); void side; } }; return S;
 }
 
 export function makeSisters(scene) {
   const make = { ice, tide, sand }, tip = [], list = SISTERS.map((s) => {
-    const G = new THREE.Group(), b = B(), n = B(), info = make[s.id](b, n), [x, y, z] = s.at; G.position.set(x, y, z); G.rotation.y = Math.atan2(HOME.x - x, HOME.z - z);
-    const fine = n.build({ cast: false, receive: false }); G.add(b.build({ cast: false, receive: false }), fine); if (s.id === 'ice') G.add(snowfield()); if (s.id === 'sand') scene.add(quiet(dunes(s.at))); quiet(G); scene.add(G); G.updateMatrixWorld(true);
+    const G = new THREE.Group(), b = B(), info = make[s.id](b, mute()), [x, y, z] = s.at; G.position.set(x, y, z); G.rotation.y = Math.atan2(HOME.x - x, HOME.z - z);
+    const fine = later(() => { const n = B(); make[s.id](mute(), n); const g = n.build({ cast: false, receive: false }); quiet(g); G.add(g); g.updateMatrixWorld(true); return g; }, false); /* 走近了才有的細節：燈、窗、樹、罐子 */ G.add(b.build({ cast: false, receive: false })); if (s.id === 'ice') G.add(snowfield()); if (s.id === 'sand') scene.add(quiet(dunes(s.at))); quiet(G); scene.add(G); G.updateMatrixWorld(true);
     const k = { value: 0 }, beam = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 520, 14, 1, true), beamMat(s.beam, k)); beam.position.set(0, s.tip - 26 + 260, 0); beam.renderOrder = 8; beam.raycast = () => {}; beam.userData.skip = true; G.add(beam);
     // 光之弧線：靠近本城細、遠的那頭粗，看起來才一樣寬
     const end = V(x, y + s.tip, z), mid = HOME.clone().lerp(end, 0.5); mid.y += HOME.distanceTo(end) * 0.26; const curve = new THREE.QuadraticBezierCurve3(HOME, mid, end), go = { value: new THREE.Vector2(0, 0) }, N = 90, g = new THREE.TubeGeometry(curve, N, 1, 5), P = g.attributes.position; for (let i = 0; i <= N; i++) { const c = curve.getPointAt(i / N), r = lerp(0.42, 2.6, ease(i / N)); for (let j = 0; j <= 5; j++) { const v = i * 6 + j; P.setXYZ(v, c.x + (P.getX(v) - c.x) * r, c.y + (P.getY(v) - c.y) * r, c.z + (P.getZ(v) - c.z) * r); } }
@@ -70,12 +71,12 @@ export function makeSisters(scene) {
   // 問候：一座一座亮過去，最後本城回應。寄信：光點走過去，那邊亮一下，再走回來
   const veil = makeAurora(list[0].G);
   let due = 14, wave = -1, letter = null; const flash = (k, v) => (k.value = Math.max(k.value, v)); const home = AIR.greet;
-  return { list, home: HOME, in: (id, x, y, z) => fromAfar(list.find((s) => s.id === id).land, x, y, z), get wave() { return wave; }, get letter() { return letter; }, set letter(v) { letter = v; },
+  return { list, home: HOME, in: (id, x, y, z) => fromAfar(list.find((s) => s.id === id).land, x, y, z), get wave() { return wave; }, get letter() { return letter; }, set letter(v) { letter = v; }, set joy(id) { for (const s of list) s.folk.joy = s.id === id; },
     greet() { if (wave < 0) wave = 0; },
     send(id, on) { const s = list.find((q) => q.id === id); letter = { s, t: 0, on, hit: false }; flash(home, 1.4); return s; },
     update(t, dt, cam) {
       veil.update(t);
-      if (cam) for (const s of list) { s.fine.visible = cam.distanceTo(s.G.position) < 760; s.folk.update(cam, t, dt); }
+      if (cam) for (const s of list) { { const near = cam.distanceTo(s.G.position) < 760; if (near || s.fine.done()) s.fine().visible = near; } s.folk.update(cam, t, dt); }
       if (wave < 0 && !letter && (due -= dt) <= 0) wave = 0;
       if (wave >= 0) { const a = wave; wave += dt; [list[0], list[2], list[1]].forEach((s, i) => { const at = 0.2 + i * 2.1; if (a < at && wave >= at) { flash(s.k, 1.5); this.onlight?.(s, i); } }); if (a < 6.8 && wave >= 6.8) { flash(home, 1.3); this.onlight?.(null, 3); } if (wave > 9) { wave = -1; due = lerp(70, 42, AIR.night.value); } }
       for (const s of list) { s.k.value = Math.max(0, s.k.value - dt * 0.55); if (letter?.s !== s) s.go.value.y = Math.max(0, s.go.value.y - dt * 2); } home.value = Math.max(0, home.value - dt * 0.6);

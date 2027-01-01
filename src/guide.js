@@ -1,7 +1,7 @@
 // 去哪裡、跟著看：全部是資料。view 是環視時的鏡頭（城市座標），walk 是走路時站的地方和面向
 import { MOSS } from './grove.js';
 import { GLADE } from './land.js';
-import { AFAR, MID, TOP, LOW, FLOOR, DECK, BAY, TBASE, PLINTH, TF, RT, GAP, TOWERS, FNAME, inBay, inTower, bayAt } from './plan.js';
+import { AFAR, BAYS, MID, TOP, LOW, FLOOR, DECK, BAY, TBASE, PLINTH, TF, RT, GAP, TOWERS, FNAME, inBay, inTower, bayAt } from './plan.js';
 const { sin, cos } = Math, P = 3 * BAY, ring = (r, phi, y) => [sin(phi) * r, y, cos(phi) * r], room = (i, x, y, z) => { const [a, b] = inBay(i, x, z); return [a, y, b]; }, tower = (k, x, y, z) => { const [a, b] = inTower(TOWERS[k], x, z); return [a, TBASE + PLINTH + y, b]; };
 const v = (at, r, az, el, o = {}) => ({ at, r, az, el, city: 1, ...o });
 
@@ -27,7 +27,7 @@ export const TOURS = {
   water: { name: '一滴雨的路', ask: '跟著水走', steps: [
     ['雨落在屋頂', '雨水順著收陽光的葉片往下流，進到屋簷的天溝。濾網先把葉子攔下來。', v(room(3, -2, 57.6, 5.5), 19, P + 0.35, 0.42), 'rain'],
     ['沉澱槽', '水從落水管進來，先靜靜待著。沙子和碎葉會沉到底。', W(-6.2, FLOOR[1] + 1.6, 2, 11, -0.12)],
-    ['過濾鼓', '鼓慢慢轉，把更細的東西留在裡面。', W(-2, FLOOR[1] + 1.6, 2, 10, 0.12)],
+    ['濾水的仙人掌', '水一節一節穿過去，更細的東西就留在裡面。', W(-2, FLOOR[1] + 1.6, 2, 10, 0.12)],
     ['濕地', '水從階梯瀑布流進濕地，蘆葦的根和砂石把它洗乾淨。這一段最慢，也最重要。', W(-1.5, FLOOR[2] + 1.5, 2, 15, 0, 0.2)],
     ['儲水槽', '乾淨的水先存在這裡。不下雨的日子，整座城市就靠它。', W(-3.4, FLOOR[3] + 1.6, 2, 13, -0.1)],
     ['泵和閥門', '打開閥門，藍色的泵把水往上推。', W(4.2, FLOOR[3] + 1.6, 2, 11, 0.1)],
@@ -57,6 +57,6 @@ export const TOURS = {
 export function where(a, y, b, hut) {
   const r = Math.hypot(a, b), phi = Math.atan2(a, b); if (r > 78) return hut < 9 ? '種樹苗的岩台' : hut < 26 ? '觀測站' : '山谷';
   if (y > TOP.y - 6 && r > 38) return Math.abs(phi - GAP.a) < 0.36 ? '吊裝工地' : '上層環'; if (y > TBASE - 0.6 && y < TBASE + 28 && r > 30) { const t = TOWERS.find((t) => Math.hypot(a - sin(t.phi) * RT, b - cos(t.phi) * RT) < 7.4); if (t) return `${t.kind === 'lab' ? '生態研究塔' : '居住塔'} ${Math.min(7, Math.max(1, Math.floor((y - TBASE - PLINTH) / TF) + 1))} 樓`; return '屋頂街區'; }
-  if (y > MID.y - MID.h - 1 && y < TBASE && r > 32 && r < 63) { if (y > 56.8) return '城環屋頂'; const f = FLOOR.reduce((q, h, i) => (h <= y + 0.8 && h > FLOOR[q] ? i : q), 4); return bayAt(phi) === 3 && f > 0 && f < 4 ? `雨水站 ${5 - f} 樓` : `城環 ${5 - f} 樓　${FNAME[f]}`; }
+  if (y > MID.y - MID.h - 1 && y < TBASE && r > 32 && r < 63) { if (y > 56.8) return '城環屋頂'; const f = FLOOR.reduce((q, h, i) => (h <= y + 0.8 && h > FLOOR[q] ? i : q), 4); return bayAt(phi) === 3 && f > 0 && f < 4 ? `雨水站 ${5 - f} 樓` : `城環 ${5 - f} 樓　${BAYS[bayAt(phi)][0] === 'core' ? '樓梯間' : FNAME[f]}`; }
   if (y > LOW.y - 4 && y < MID.y - 12 && r > 32) return '花園環'; if (r < 14 && y > DECK[2].y - 2 && y < 36) return '中央的長桌'; if (r < 19 && y > 9) return y < 27 ? '城市的心' : '主塔'; return r < 40 ? '主塔地面' : '城市';
 }

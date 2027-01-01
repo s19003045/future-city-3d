@@ -27,7 +27,7 @@ export function makeChat({ camera, rig, folk, town, port, sisters, wall }) {
     place() { if (!who) return; head(who, 1.12).project(camera); const w = el.offsetWidth, h = el.offsetHeight, x = (p.x * 0.5 + 0.5) * innerWidth, y = (0.5 - p.y * 0.5) * innerHeight; if (p.z > 1 || x < -30 || x > innerWidth + 30 || y < 0 || y > innerHeight + 40) return api.hush(); const X = clamp(x - w / 2, 10, innerWidth - w - 10); el.style.transform = `translate(${X.toFixed(1)}px, ${clamp(y - h - 12, 64, innerHeight - h - 90).toFixed(1)}px)`; el.style.setProperty('--tip', `${clamp(x - X, 18, w - 18)}px`); },
     update(dt) { if (!who) return; if ((left -= dt) <= 0) return api.hush(); api.place(); },
     // 附近的人聲有多熱鬧（0 到 1）、從哪個方向來、是哪一群人
-    voices() { let n = 0, x = 0, z = 0, top = 0, kind = ''; const far = rig.mode === 'look' ? Math.max(1, rig.span / 26) : 1, hear = (o, k, d) => { const w = 1 / (1 + (d / far / 9) ** 2); n += w; x += o.x * w; z += o.z * w; if (w > top) { top = w; kind = k; } }; each(70 * far, hear); for (const o of folk.list) if (o.vis && o.d < 70 * far) hear(o.pos, 'folk', o.d); /* 有名字的居民也在說話 */ return { n: clamp(n / 7), x: n ? x / n : 0, z: n ? z / n : 0, kind }; },
+    voices() { let n = 0, x = 0, z = 0, top = 0, kind = ''; const far = rig.mode === 'look' ? Math.max(1, rig.span / 26) : 1, hear = (o, k, d) => { const w = 1 / (1 + (d / far / 9) ** 2); n += w; x += o.x * w; z += o.z * w; if (w > top) { top = w; kind = k; } }; each(70 * far, hear); for (const o of folk.list) if (o.vis && o.d < 70 * far) hear(o.pos, 'folk', o.d); /* 有名字的居民也在說話 */ return { n: clamp(n / 14), x: n ? x / n : 0, z: n ? z / n : 0, kind }; },
   };
   return api;
 }

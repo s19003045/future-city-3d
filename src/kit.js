@@ -72,7 +72,10 @@ export function painterly(mat, { grain = 1, rim = false, bind = false, melt = ri
 }
 export const T = (o = {}) => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o });
 // 岩石：一層一層的紋路，朝上的地方長青苔
-const ROCK = `{ float up = normalize(vWn).y, l = vn(vPw * vec3(0.5, 3.2, 0.5)); diffuseColor.rgb *= 0.78 + 0.44 * l; float m = smoothstep(0.55, 0.85, up + (vn(vPw * 2.6) - 0.5) * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.26, 0.05) * (0.8 + 0.5 * b), m * 0.75); }`;
+const ROCK = `{ float up = normalize(vWn).y, l = vn(vPw * vec3(0.5, 3.2, 0.5)), m0 = vn(vPw * 2.6); diffuseColor.rgb *= 0.78 + 0.44 * l;
+  if (away < 120.0) { float k = smoothstep(120.0, 50.0, away), s = vPw.y * 0.62 + vn(vPw * vec3(0.3, 0.12, 0.3)) * 2.6, t = abs(fract(s) - 0.5), px = fwidth(s); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.86, 0.9, 1.0), vec3(1.16, 1.06, 0.94), h31(vec3(floor(s), 3.0, 1.0))), k * 0.8); /* 一層一個顏色 */ diffuseColor.rgb *= 1.0 - 0.42 * k * smoothstep(0.455 - px, 0.5, t); /* 層和層中間的縫 */
+    float p = vn(vPw * vec3(0.42, 0.26, 0.42) + 5.0) + 0.24 * (fract(s) - 0.5) + (m0 - 0.5) * 0.3; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.15, 0.25, 0.05), vec3(0.34, 0.45, 0.1), b), k * 0.85 * smoothstep(0.56, 0.68, p)); } /* 一塊一塊的苔，從縫裡長出來 */
+  float m = smoothstep(0.55, 0.85, up + (m0 - 0.5) * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.26, 0.05) * (0.8 + 0.5 * b), m * 0.75); }`;
 // 地面：平的地方是草，陡的地方露出岩層
 // 雲的影子：慢慢滑過山谷
 const CLOUD = `if (uNight < 0.9) { float q = vn(vec3(vPw.x * 0.0105 + uT * 0.016, 3.7, vPw.z * 0.0105 + uT * 0.006)); diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.68, q) * 0.3 * (1.0 - uNight) * vec3(1.0, 0.9, 0.72); }`;
